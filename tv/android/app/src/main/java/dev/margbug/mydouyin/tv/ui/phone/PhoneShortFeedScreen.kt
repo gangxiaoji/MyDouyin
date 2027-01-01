@@ -446,7 +446,8 @@ private fun ShortFeedContent(vm: AppViewModel, host: ShortFeedHost, slots: Short
     val gestures = host.interactive && !douyinShare && session != null && !listening && !inPip && !locked
     val slideScope = rememberCoroutineScope()
     // Kept while the video stays, so its comments open again as they were left (#1684).
-    val commentTarget = session?.let { commentTargetFor(it) }
+    // A live room has no comments to ask for, only its chat, which is on the picture (#1969).
+    val commentTarget = session?.takeIf { !it.isLive }?.let { commentTargetFor(it) }
     val comments = remember(vm.client, commentTarget?.mode, commentTarget?.itemId, commentTarget?.episodeId) {
         vm.client?.let { core -> commentTarget?.let { vm.commentsController(core, slideScope, it) } }
     }
@@ -1171,7 +1172,11 @@ private fun ShortBottomChrome(
             if (look.railShown) PhoneShortRail(
                 mode = mode,
                 commentCount = episode?.let { vm.commentTotals[it] } ?: session.actions.commentCount,
-                commentLabel = if (vm.hasComments(session.source)) "评论" else "弹幕".takeIf { session.danmaku.supported },
+                commentLabel = when {
+                    mode == ShortCellMode.LIVE -> null
+                    vm.hasComments(session.source) -> "评论"
+                    else -> "弹幕".takeIf { session.danmaku.supported }
+                },
                 session = session,
                 authorName = producer?.name ?: author,
                 avatarUrl = producer?.avatar ?: avatarFor(vm, session, card),
@@ -1607,7 +1612,7 @@ private fun ShortDrawerSheet(
     }
     if (comments == null) {
         LaunchedEffect(Unit) {
-            vm.showToast("评论暂不可用")
+            vm.showToast(if (session.isLive) "直播间没有评论" else "评论暂不可用")
             host.closeSheet()
         }
         return
