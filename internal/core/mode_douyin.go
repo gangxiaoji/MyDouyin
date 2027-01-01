@@ -2938,7 +2938,7 @@ func shortCard(e *env, mode Mode, v dy.Video) MediaCard {
 		extra["pinned"] = true
 	}
 	if day := pubDay(v); day != "" {
-		extra["pubTime"] = day
+		extra["pubTime"], extra["publishedAt"] = day, v.Created.Unix()
 	}
 	if v.Place != "" {
 		extra["ipLabel"] = v.Place

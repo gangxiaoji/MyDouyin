@@ -77,6 +77,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -1139,7 +1140,7 @@ private fun ShortBottomChrome(
                                     style = onVideo(PhoneTypography.label.copy(fontSize = 16.sp)),
                                     maxLines = 1,
                                 )
-                                val posted = shortPostedText(session)
+                                val posted = shortPostedText(session, LocalResources.current)
                                 if (posted.isNotEmpty()) {
                                     PhoneText(" · $posted", style = onVideo(PhoneTypography.meta.copy(fontSize = 13.sp)).copy(color = Color(0xB8FFFFFF)), maxLines = 1)
                                 }

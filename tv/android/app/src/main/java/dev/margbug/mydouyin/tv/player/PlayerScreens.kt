@@ -220,7 +220,6 @@ import dev.margbug.mydouyin.tv.ui.phone.PhoneShortFeedScreen
 import dev.margbug.mydouyin.tv.ui.phone.ShortStageSlots
 import dev.margbug.mydouyin.tv.ui.phone.hasSkip
 import dev.margbug.mydouyin.tv.ui.phone.isAudioStation
-import dev.margbug.mydouyin.tv.ui.phone.shortPostedText
 import dev.margbug.mydouyin.tv.ui.phone.skipSummary
 import dev.margbug.mydouyin.tv.ui.phone.stepsEpisodes
 import dev.margbug.mydouyin.tv.ui.theme.LocalAccent
@@ -2287,7 +2286,7 @@ private fun authorAvatarForPlayer(vm: AppViewModel, session: PlaySession?, card:
     return vm.client?.imageUrl(raw, src) ?: raw
 }
 
-/** [shortPostedText] with how long ago that was for the last month, "3天前 · 2026-12-20 · 广东" (#1792). */
+/** When and where a short video was posted, with how long ago that was for the last month, "3天前 · 2026-12-20 · 广东" (#1792). */
 internal fun tvPostedText(session: PlaySession, nowMs: Long = System.currentTimeMillis()): String {
     val day = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(session.pubTime, ParsePosition(0))
     val ago = when (val days = day?.let { (nowMs - it.time).floorDiv(DateUtils.DAY_IN_MILLIS) }) {
@@ -2296,7 +2295,7 @@ internal fun tvPostedText(session: PlaySession, nowMs: Long = System.currentTime
         in 2L..30L -> "${days}天前"
         else -> ""
     }
-    return listOf(ago, shortPostedText(session)).filter { it.isNotEmpty() }.joinToString(" · ")
+    return listOf(ago, session.pubTime, session.ipLabel).filter { it.isNotBlank() }.joinToString(" · ")
 }
 
 /** Who posted what plays and what it says, along the bottom of the TV feed (#736). */
