@@ -4735,6 +4735,8 @@ class AppViewModel internal constructor(
     fun selectSleepTimer(preset: SleepTimerPreset) {
         val wasActive = sleepTimer.state.isActive
         sleepTimer.select(preset)
+        // A looping video has no end for 播完本集 to stop at.
+        if (preset == SleepTimerPreset.END_OF_EPISODE) playback.stopLooping()
         sleepTimerFromReader = false
         if (preset != SleepTimerPreset.OFF || wasActive) {
             showToast(when {
@@ -4824,9 +4826,10 @@ class AppViewModel internal constructor(
             return
         }
         val inShortFeed = inShortFeed
+        val loopsSingle = settings.douyinLoopSingle && s.source == Mode.DOUYIN && !s.isLive
         // With 自动连播 off, a phone short loops, as the apps it comes from (iOS), and so does every page of the
         // embedded feed, the next drama a swipe away (iOS `playbackEnded`). With it on, the feed moves on (#1144).
-        if (touchRouting && inShortFeed && !settings.autoplayNext && (loopsOnPhone(s) || (inEmbeddedFeed && !s.isLive))) {
+        if (touchRouting && (loopsSingle || inShortFeed && !settings.autoplayNext && (loopsOnPhone(s) || (inEmbeddedFeed && !s.isLive)))) {
             playback.player?.let {
                 it.repeatMode = Player.REPEAT_MODE_ONE
                 it.seekTo(0)
@@ -6625,7 +6628,7 @@ class AppViewModel internal constructor(
     private fun applySavedSettings(prev: TvSettings, saved: TvSettings) {
         settings = saved
         if (prev.backgroundPlayback != saved.backgroundPlayback) playback.followBackgroundSetting()
-        if (prev.autoplayNext != saved.autoplayNext || prev.douyinPauseAtEnd != saved.douyinPauseAtEnd) playback.stopLooping()
+        if (prev.autoplayNext != saved.autoplayNext || prev.douyinPauseAtEnd != saved.douyinPauseAtEnd || prev.douyinLoopSingle != saved.douyinLoopSingle) playback.stopLooping()
         if (prev.skipAds != saved.skipAds || prev.douyinFilter != saved.douyinFilter) {
             if (touchRouting) refilterDouyinRecommend() else reloadDouyinRecommend()
         }

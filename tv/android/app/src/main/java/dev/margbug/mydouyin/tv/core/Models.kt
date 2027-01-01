@@ -1574,6 +1574,8 @@ data class TvSettings(
     val autoNextShuffle: Boolean = false,
     /** 播完暂停: a phone stops at the end of each 抖音 video, whatever [autoplayNext] is (#1820). */
     val douyinPauseAtEnd: Boolean = false,
+    /** 单视频循环: a phone plays each 抖音 video over until swiped past, whatever [autoplayNext] is (#1974). */
+    val douyinLoopSingle: Boolean = false,
     /** 精简右侧栏: a phone's 抖音 rail keeps 点赞, 收藏 and 听抖音 behind one key (#1845). */
     val douyinCompactRail: Boolean = false,
     @SerialName("danmaku") val danmakuEnabled: Boolean = true,
@@ -1641,6 +1643,10 @@ data class TvSettings(
     val biliSponsorPolicy: Map<String, String> = emptyMap(),
 ) {
     fun incognitoFor(mode: Mode): Boolean = incognitoSources[mode] ?: incognito
+
+    /** 播完暂停 and 单视频循环 each say what a video's end does: turning one on turns the other off. */
+    fun withDouyinPauseAtEnd(on: Boolean) = copy(douyinPauseAtEnd = on, douyinLoopSingle = douyinLoopSingle && !on)
+    fun withDouyinLoopSingle(on: Boolean) = copy(douyinLoopSingle = on, douyinPauseAtEnd = douyinPauseAtEnd && !on)
 
     /** 无痕模式 switched for [mode] alone. Back at the main switch's state, it follows that again. */
     fun withIncognito(mode: Mode, on: Boolean): TvSettings =

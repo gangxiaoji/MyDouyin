@@ -453,7 +453,12 @@ private fun SettingsMainList(
                 SettingsSwitchRow(
                     PhoneIcons.Pause, stringResource(R.string.dy_pause_at_end), s.douyinPauseAtEnd,
                     subtitle = stringResource(R.string.dy_pause_at_end_hint),
-                ) { on -> set { it.copy(douyinPauseAtEnd = on) } }
+                ) { on -> set { it.withDouyinPauseAtEnd(on) } }
+                PhoneHairlineDivider()
+                SettingsSwitchRow(
+                    PhoneIcons.Refresh, stringResource(R.string.dy_loop_single), s.douyinLoopSingle,
+                    subtitle = stringResource(R.string.dy_loop_single_hint),
+                ) { on -> set { it.withDouyinLoopSingle(on) } }
                 PhoneHairlineDivider()
                 SettingsSwitchRow(
                     PhoneIcons.More, stringResource(R.string.dy_compact_rail), s.douyinCompactRail,

@@ -664,6 +664,9 @@ internal class ShortMoreActions(
     /** 播完暂停 (#1820), null where the setting does not apply. */
     val pauseAtEnd: Boolean?,
     val onPauseAtEnd: (Boolean) -> Unit,
+    /** 单视频循环 (#1974), null where the setting does not apply. */
+    val loopSingle: Boolean?,
+    val onLoopSingle: (Boolean) -> Unit,
     /** 精简右侧栏 (#1845), null where the setting does not apply. */
     val compactRail: Boolean?,
     val onCompactRail: (Boolean) -> Unit,
@@ -762,6 +765,9 @@ internal fun PhoneShortMoreSheet(
             }
             actions.pauseAtEnd?.let { enabled ->
                 PhoneChip(stringResource(R.string.dy_pause_at_end), enabled, { sheet.dismiss { actions.onPauseAtEnd(!enabled) } })
+            }
+            actions.loopSingle?.let { enabled ->
+                PhoneChip(stringResource(R.string.dy_loop_single), enabled, { sheet.dismiss { actions.onLoopSingle(!enabled) } })
             }
             actions.compactRail?.let { on ->
                 PhoneChip(stringResource(R.string.dy_compact_rail), on, { sheet.dismiss { actions.onCompactRail(!on) } })

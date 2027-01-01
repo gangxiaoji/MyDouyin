@@ -50,6 +50,7 @@ func contractFixtures() map[string]any {
 	settings.DanmakuBlock = []string{"剧透"}
 	settings.DanmakuBehindHeader, settings.ShowAINotice = true, true
 	settings.AutoNextShuffle, settings.DouyinPauseAtEnd, settings.DouyinCompactRail = true, true, true
+	settings.DouyinLoopSingle = true
 	settings.PreferredQuality = "1080P"
 	settings.BiliAudioQuality = "flac"
 	settings.YouTubeQuality = 1440

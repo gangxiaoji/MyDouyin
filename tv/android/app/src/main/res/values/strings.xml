@@ -20,6 +20,8 @@
     <string name="dy_photo_failed">这张图片没有加载出来</string>
     <string name="dy_pause_at_end">播完暂停</string>
     <string name="dy_pause_at_end_hint">抖音每条播完就停下，不循环也不连播，点播放可重看</string>
+    <string name="dy_loop_single">单视频循环</string>
+    <string name="dy_loop_single_hint">抖音每条播完从头重播，不自动连播；划到下一条继续循环</string>
     <string name="dy_compact_rail">精简右侧栏</string>
     <string name="dy_compact_rail_hint">抖音右侧只留头像、评论、互动、分享四个键，点赞、收藏和听抖音收进「互动」</string>
     <string name="dy_rail_menu">互动</string>

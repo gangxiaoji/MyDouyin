@@ -19,6 +19,8 @@
     <string name="dy_photo_failed">This picture did not load</string>
     <string name="dy_pause_at_end">Pause at end</string>
     <string name="dy_pause_at_end_hint">Douyin videos stop at their end instead of looping or going on; press play to watch again</string>
+    <string name="dy_loop_single">Loop each video</string>
+    <string name="dy_loop_single_hint">Douyin videos play over instead of going on; the next one you swipe to loops too</string>
     <string name="dy_compact_rail">Compact side buttons</string>
     <string name="dy_compact_rail_hint">Douyin keeps four buttons at the side: author, comments, React and share. Like, save and listen open from React</string>
     <string name="dy_rail_menu">React</string>

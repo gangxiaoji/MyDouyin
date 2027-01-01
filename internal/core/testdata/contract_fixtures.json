@@ -1878,6 +1878,7 @@
     "danmakuBehindHeader": true,
     "autoNextShuffle": true,
     "douyinPauseAtEnd": true,
+    "douyinLoopSingle": true,
     "douyinCompactRail": true,
     "showAINotice": true,
     "backgroundPlayback": true,
