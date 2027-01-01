@@ -354,8 +354,13 @@ func contractFixtures() map[string]any {
 			},
 			NextCard:            nil,
 			SeekPreviewEndpoint: "/api/v1/seek-preview?ep=0&id=BV1xx411c7mD&source=bili",
+			LiveGuestsEndpoint:  "/api/v1/live/guests?id=live%3A1&session=sess-1&source=douyin",
 			Drama:               &DramaInfo{SeasonNumber: 2, SeasonCount: 3, Score: "9.1"},
 		},
+		"liveGuests": map[string]any{"guests": []LiveGuest{
+			{ID: "live:7725798344823474959", Name: "叶清清", AuthorID: "sec-b", Avatar: "http://127.0.0.1:43210/api/v1/image?source=douyin&url=b", Seat: &LiveSeat{X: 0.5, Y: 0.19, W: 0.5, H: 0.25}},
+			{Name: "观众", AuthorID: "sec-c"},
+		}},
 		"seekPreview": SeekPreview{
 			Sheets:  []string{"http://127.0.0.1:43210/api/v1/image?source=bili&url=https%3A%2F%2Fi0.hdslb.com%2Fbfs%2Fvideoshot%2F1.jpg"},
 			Count:   3,

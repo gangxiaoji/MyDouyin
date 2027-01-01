@@ -389,6 +389,9 @@ class CoreClient(
     /** Fetches a session's seek preview frames from its [PlaySession.seekPreviewEndpoint] (#861). */
     suspend fun seekPreview(endpoint: String): SeekPreview = get(resolve(endpoint).newBuilder())
 
+    /** Who is on mic in the live room, from its [PlaySession.liveGuestsEndpoint] (#1973). */
+    suspend fun liveGuests(endpoint: String): List<LiveGuest> = get<LiveGuestsResponse>(resolve(endpoint).newBuilder()).guests
+
     suspend fun subtitleText(url: String): String = text(resolve(url))
 
     /** Sends [text] to the Douyin live room [id]; returns the line Douyin took, for the room's chat (#864). */

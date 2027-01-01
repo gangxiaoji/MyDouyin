@@ -56,6 +56,8 @@ type dyAPI interface {
 	WatchLater() dy.Pager[dy.Video]
 	MyPosts(secUID string) dy.Pager[dy.Video]
 	LiveRoom(ctx context.Context, webRID string) (dy.Video, error)
+	LiveRoomByID(ctx context.Context, roomID, secUID string) (dy.Video, error)
+	LiveGuests(ctx context.Context, room dy.Live) ([]dy.LiveGuest, error)
 	SearchGeneralElseVideos(keyword string) dy.Pager[dy.Video]
 	SearchLive(keyword string) dy.Pager[dy.Video]
 	SearchUsers(keyword string) ([]dy.User, error)
@@ -147,6 +149,7 @@ type dyMode struct {
 	qr             dyQRSession
 	disliked       []string // newest first, replaced only after a successful write
 	dm             dyDMState
+	guests         dyGuests
 
 	seenMu   sync.Mutex
 	feedSeen []string // what 推荐, App 推荐 and 同城 showed, oldest first
@@ -1298,7 +1301,13 @@ func (m *dyMode) lookupVideo(ctx context.Context, id string) (dy.Video, time.Tim
 }
 
 func (m *dyMode) refreshLiveRoom(ctx context.Context, prev dy.Video, rid, reqID string) (dy.Video, error) {
-	fresh, ferr := m.api().LiveRoom(ctx, rid)
+	var fresh dy.Video
+	var ferr error
+	if l := prev.Live; l != nil && l.WebRID == "" && l.RoomID != "" && l.HLS == "" {
+		fresh, ferr = m.api().LiveRoomByID(ctx, l.RoomID, prev.AuthorID) // one on mic elsewhere (#1973)
+	} else {
+		fresh, ferr = m.api().LiveRoom(ctx, rid)
+	}
 	if errors.Is(ferr, dy.ErrLiveEnded) {
 		return dy.Video{}, errNotFound("主播已下播")
 	}
@@ -1769,6 +1778,7 @@ func (m *dyMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest) (P
 			})
 		}
 		s.Danmaku = DanmakuInfo{Supported: true, Mode: "live", WSEndpoint: "/api/v1/danmaku/ws?source=douyin&roomId=" + strings.TrimPrefix(cardID(v), "live:")}
+		s.LiveGuestsEndpoint = liveGuestsEndpoint(ModeDouyin, scope.id, cardID(v))
 		return s, nil
 	}
 	s := shortSession(m.e, ModeDouyin, v, m.signedIn())

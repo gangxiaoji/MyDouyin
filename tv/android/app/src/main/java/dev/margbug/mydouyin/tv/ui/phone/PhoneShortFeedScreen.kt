@@ -88,6 +88,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -97,6 +100,7 @@ import dev.margbug.mydouyin.tv.core.DanmakuItem
 import dev.margbug.mydouyin.tv.core.DanmakuMode
 import dev.margbug.mydouyin.tv.core.DramaInfo
 import dev.margbug.mydouyin.tv.core.InteractAction
+import dev.margbug.mydouyin.tv.core.LiveGuest
 import dev.margbug.mydouyin.tv.core.MediaCard
 import dev.margbug.mydouyin.tv.core.Mode
 import dev.margbug.mydouyin.tv.core.PlayRequest
@@ -674,6 +678,12 @@ private fun ShortFeedContent(vm: AppViewModel, host: ShortFeedHost, slots: Short
             if (douyinLandscape) landscapeControls = LandscapeControls.HIDDEN else hideControls(true)
         }
         val controlsOpacity = look.effectiveControlsAlpha()
+        val guests = seatGuests(
+            rememberLiveGuests(vm, session),
+            layout.stageSize?.takeIf { orientation.isDefault }?.let { DpRect(DpOffset((maxWidth - it.width) / 2, pictureTop), it) },
+            DpSize(maxWidth, maxHeight),
+            floor = if (portrait) maxHeight * FEED_GUESTS_FLOOR else maxHeight - 56.dp,
+        )
         val paused = userPaused || !pb.isPlaying && pb.player?.playWhenReady == false
         // 红果隐藏进度条 (#1500): pausing brings the bar back to seek with, and it stays while a finger is on it.
         val progressHidden = vm.hongguoProgressHidden && session?.isShortDrama == true && !paused && scrubMs == null
@@ -733,6 +743,7 @@ private fun ShortFeedContent(vm: AppViewModel, host: ShortFeedHost, slots: Short
             }
         } else if (chrome && session != null) {
             if (mode == ShortCellMode.LIVE) {
+                LiveGuestTags(guests.seated, vm::openLiveGuest, Modifier.matchParentSize().offset { IntOffset(0, slide.offset.roundToInt()) }.alpha(controlsOpacity))
                 LiveStreamerPill(
                     name = session.author.ifBlank { card?.author.orEmpty() },
                     avatarUrl = avatarFor(vm, session, card),
@@ -759,6 +770,7 @@ private fun ShortFeedContent(vm: AppViewModel, host: ShortFeedHost, slots: Short
                 },
                 onSeek = seekTo,
                 slides = slides,
+                guests = guests.others,
                 look = look,
                 // In landscape the sides of the picture set brightness and volume.
                 swipes = if (portrait) Modifier.stepsFeed(slide, host.step) else Modifier,
@@ -1056,6 +1068,8 @@ private fun ShortBottomChrome(
     onScrub: (Long?) -> Unit,
     onSeek: (Long) -> Unit,
     slides: PhotoSlides?,
+    /** Who is on mic in a live room and has no name on the picture (#1973). */
+    guests: List<LiveGuest>,
     /** 界面显隐与防烧屏: whether and how strongly the rail, the caption, the pills and the progress show (#1032, #1120). */
     look: OverlayAppearance,
     /** What a swipe that starts on the pills, the rail (#1783) or a word of the caption that opens something (#1844) does. */
@@ -1091,6 +1105,7 @@ private fun ShortBottomChrome(
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f).padding(end = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LiveGuestRow(guests, vm::openLiveGuest, Modifier.alpha(controlsOpacity))
                 if (verticalLive && chatOn) LiveChatStream(vm, session, chat)
                 if (verticalLive) {
                     Row(

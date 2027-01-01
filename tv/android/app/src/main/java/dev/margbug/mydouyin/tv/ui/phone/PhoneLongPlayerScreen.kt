@@ -113,6 +113,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -128,6 +131,7 @@ import dev.margbug.mydouyin.tv.core.CoreClient
 import dev.margbug.mydouyin.tv.core.DanmakuItem
 import dev.margbug.mydouyin.tv.core.Detail
 import dev.margbug.mydouyin.tv.core.DownloadRequest
+import dev.margbug.mydouyin.tv.core.LiveGuest
 import dev.margbug.mydouyin.tv.core.MediaCard
 import dev.margbug.mydouyin.tv.core.Mode
 import dev.margbug.mydouyin.tv.core.PlaySession
@@ -153,6 +157,7 @@ import dev.margbug.mydouyin.tv.player.TouchPlayerOrientation
 import dev.margbug.mydouyin.tv.player.TouchPlayerSurface
 import dev.margbug.mydouyin.tv.player.VideoOrientationChoices
 import dev.margbug.mydouyin.tv.player.VideoOrientationStore
+import dev.margbug.mydouyin.tv.player.fittedVideoSize
 import dev.margbug.mydouyin.tv.player.touchPlayerView
 import dev.margbug.mydouyin.tv.player.videoOrientation
 import dev.margbug.mydouyin.tv.player.activeChapterIndex
@@ -685,8 +690,10 @@ fun PhoneLongPlayerScreen(vm: AppViewModel, state: RemoteState.LongPlayer) {
                         ScrubPill(it, pb.rewinds, seekPreview, if (fullscreen) 176.dp else 120.dp, Modifier.align(Alignment.Center))
                     }
                 }
+                val guests = rememberLiveGuests(vm, session.takeIf { state.live && !grid && !station })
                 HudFade(hud && !lock.locked) {
                     Box(Modifier.fillMaxSize()) {
+                        if (guests.isNotEmpty() && pb.switchingTo == null) LongLiveGuests(vm, guests)
                         StageTopBar(
                             vm, session, card, state.live, fullscreen,
                             sideBySide = sideBySide,
@@ -1114,6 +1121,26 @@ private fun BoxScope.StageGestureLayer(
 }
 
 // ---------------------------------------------------------------- HUD
+
+/** The names of who is on mic (#1973), on the picture where it has room for them and over the bottom bar where not. */
+@Composable
+private fun LongLiveGuests(vm: AppViewModel, all: List<LiveGuest>) {
+    val orientation by VideoOrientationStore.remember()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val stage = DpSize(maxWidth, maxHeight)
+        val picture = fittedVideoSize(maxWidth, maxHeight, vm.playback.videoAspect)
+        val guests = seatGuests(
+            all,
+            if (orientation.isDefault) DpRect(DpOffset((maxWidth - picture.width) / 2, (maxHeight - picture.height) / 2), picture) else null,
+            stage, floor = maxHeight - 48.dp,
+        )
+        LiveGuestTags(guests.seated, vm::openLiveGuest, Modifier.matchParentSize())
+        LiveGuestRow(
+            guests.others, vm::openLiveGuest,
+            Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(start = 6.dp, end = 6.dp, bottom = 52.dp),
+        )
+    }
+}
 
 @Composable
 private fun StageIconButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

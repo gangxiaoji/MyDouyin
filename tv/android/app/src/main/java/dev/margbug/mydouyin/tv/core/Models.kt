@@ -607,6 +607,8 @@ data class PlaySession(
     val videoCodec: String = "",
     /** Where the seek preview frames come from ([SeekPreview]), "" when there are none (#861). */
     val seekPreviewEndpoint: String = "",
+    /** Who is on mic in the live room, read again as it plays ([LiveGuest]); "" where the platform does not tell (#1973). */
+    val liveGuestsEndpoint: String = "",
     /** The stretches the SponsorBlock community marked (YouTube, #758), to skip or color on the bar. */
     val skipSegments: List<SkipSegment> = emptyList(),
     /** 红果: which season of how many and the score, beside the title (#1122); 追剧 is [actions]. */
@@ -629,6 +631,20 @@ data class PlaySession(
             }
         }
 }
+
+/**
+ * Someone on mic in a live room besides its host (internal/core LiveGuest): [id] is the live card of their own room,
+ * "" when they are not on air, and [seat] where the picture shows them, null where the stream does not tell.
+ */
+@Serializable
+data class LiveGuest(val id: String = "", val name: String = "", val authorId: String = "", val avatar: String = "", val seat: LiveSeat? = null)
+
+/** A part of a live picture, in parts of its width and height. */
+@Serializable
+data class LiveSeat(val x: Float, val y: Float, val w: Float, val h: Float)
+
+@Serializable
+data class LiveGuestsResponse(val guests: List<LiveGuest> = emptyList())
 
 /**
  * One picture of a 图文 post, its size 0 where unknown (internal/core SessionPhoto). [liveUrl] is a 实况 picture's

@@ -457,6 +457,9 @@ type PlaySession struct {
 	// SeekPreviewEndpoint is where the frames shown over the progress bar
 	// while seeking come from (GET, a SeekPreview), "" when there are none.
 	SeekPreviewEndpoint string `json:"seekPreviewEndpoint,omitempty"`
+	// LiveGuestsEndpoint is where who is on mic in the live room comes from
+	// (GET, LiveGuests), "" on a platform that does not tell (#1973).
+	LiveGuestsEndpoint string `json:"liveGuestsEndpoint,omitempty"`
 	// SkipSegments are the stretches the SponsorBlock community marked
 	// (YouTube, and B站 with 空降助手 on, #1140), for clients to skip, offer or
 	// color by Category.

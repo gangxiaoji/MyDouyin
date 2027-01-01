@@ -137,6 +137,17 @@ class ContractJsonTest {
         assertNull("placeholder card {} is read as absent", placeholderDetail.card)
     }
 
+    /** #1973: who is on mic in a live room, seated where the picture shows them or not. */
+    @Test
+    fun decodesLiveGuests() {
+        assertEquals("/api/v1/live/guests?id=live%3A1&session=sess-1&source=douyin", fixture("playSession", PlaySession.serializer()).liveGuestsEndpoint)
+        val guests = fixture("liveGuests", LiveGuestsResponse.serializer()).guests
+        val seated: LiveGuest = guests[0]
+        assertEquals(listOf("live:7725798344823474959", "叶清清", "sec-b"), listOf(seated.id, seated.name, seated.authorId))
+        assertEquals(LiveSeat(0.5f, 0.19f, 0.5f, 0.25f), seated.seat)
+        assertEquals(LiveGuest(name = "观众", authorId = "sec-c"), guests[1])
+    }
+
     @Test
     fun playRequestSessionProgressAndSocial() {
         val req = fixture("playRequest", PlayRequest.serializer())

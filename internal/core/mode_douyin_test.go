@@ -367,6 +367,8 @@ type fakeDYAPI struct {
 
 	profileCalls  int
 	liveRoomCalls int
+	liveGuests    []dy.LiveGuest
+	guestCalls    int
 	followCalls   []struct {
 		uid, sec string
 		on       bool
@@ -461,6 +463,18 @@ func (f *fakeDYAPI) WatchLater() dy.Pager[dy.Video] {
 
 func (f *fakeDYAPI) MyPosts(secUID string) dy.Pager[dy.Video] {
 	return slicePager(f.myPostPages[secUID], f.myPostErr)
+}
+
+func (f *fakeDYAPI) LiveRoomByID(_ context.Context, roomID, _ string) (dy.Video, error) {
+	if v, ok := f.liveRooms["id:"+roomID]; ok {
+		return v, nil
+	}
+	return dy.Video{}, dy.ErrLiveEnded
+}
+
+func (f *fakeDYAPI) LiveGuests(context.Context, dy.Live) ([]dy.LiveGuest, error) {
+	f.guestCalls++
+	return f.liveGuests, nil
 }
 
 func (f *fakeDYAPI) LiveRoom(_ context.Context, webRID string) (dy.Video, error) {
@@ -984,6 +998,12 @@ func (f *tracingDYAPI) WatchLater() dy.Pager[dy.Video]            { return slice
 func (f *tracingDYAPI) MyPosts(string) dy.Pager[dy.Video]         { return slicePager(nil, nil) }
 func (f *tracingDYAPI) LiveRoom(context.Context, string) (dy.Video, error) {
 	return dy.Video{}, errors.New("unused")
+}
+func (f *tracingDYAPI) LiveRoomByID(context.Context, string, string) (dy.Video, error) {
+	return dy.Video{}, errors.New("unused")
+}
+func (f *tracingDYAPI) LiveGuests(context.Context, dy.Live) ([]dy.LiveGuest, error) {
+	return nil, errors.New("unused")
 }
 func (f *tracingDYAPI) Profile(string) (dy.User, error)                     { return dy.User{}, errors.New("unused") }
 func (f *tracingDYAPI) Posts(string) dy.Pager[dy.Video]                     { return slicePager(nil, nil) }

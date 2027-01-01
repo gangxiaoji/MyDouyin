@@ -1248,6 +1248,26 @@
       }
     ]
   },
+  "liveGuests": {
+    "guests": [
+      {
+        "id": "live:7725798344823474959",
+        "name": "叶清清",
+        "authorId": "sec-b",
+        "avatar": "http://127.0.0.1:43210/api/v1/image?source=douyin\u0026url=b",
+        "seat": {
+          "x": 0.5,
+          "y": 0.19,
+          "w": 0.5,
+          "h": 0.25
+        }
+      },
+      {
+        "name": "观众",
+        "authorId": "sec-c"
+      }
+    ]
+  },
   "liveQRLogins": [
     {
       "id": "huya",
@@ -1477,6 +1497,7 @@
     },
     "nextCard": null,
     "seekPreviewEndpoint": "/api/v1/seek-preview?ep=0\u0026id=BV1xx411c7mD\u0026source=bili",
+    "liveGuestsEndpoint": "/api/v1/live/guests?id=live%3A1\u0026session=sess-1\u0026source=douyin",
     "drama": {
       "seasonNumber": 2,
       "seasonCount": 3,

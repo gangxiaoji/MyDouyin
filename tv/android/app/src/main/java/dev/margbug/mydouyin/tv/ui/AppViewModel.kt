@@ -71,6 +71,7 @@ import dev.margbug.mydouyin.tv.core.BlockedAuthor
 import dev.margbug.mydouyin.tv.core.PlayActions
 import dev.margbug.mydouyin.tv.core.skipsAd
 import dev.margbug.mydouyin.tv.core.LiveGroup
+import dev.margbug.mydouyin.tv.core.LiveGuest
 import dev.margbug.mydouyin.tv.core.MediaCard
 import dev.margbug.mydouyin.tv.core.MediaSource
 import dev.margbug.mydouyin.tv.core.Mode
@@ -4003,6 +4004,13 @@ class AppViewModel internal constructor(
             followed = card.extra["followed"]?.jsonPrimitive?.booleanOrNull,
             authorToken = card.authorToken,
         )
+    }
+
+    /** The room of someone on mic in the one playing, or their page when they are on air nowhere (#1973). */
+    internal fun openLiveGuest(guest: LiveGuest) {
+        val source = playback.session?.source ?: return
+        if (guest.id.isEmpty()) return openCreator(source, guest.authorId, guest.name, guest.avatar)
+        openCard(MediaCard(source, guest.id, "${guest.name}的直播间", author = guest.name, authorId = guest.authorId, cover = guest.avatar, isLive = true))
     }
 
     /** The account an @某人 in a signature names. */
