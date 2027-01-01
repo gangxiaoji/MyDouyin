@@ -1,0 +1,314 @@
+{
+  "accentColor": "#F59E0B",
+  "aliases": [
+    "baoyu",
+    "鲍鱼tv"
+  ],
+  "apiVersion": 2,
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "suggest"
+  ],
+  "channels": [
+    {
+      "id": "nikia|recommend",
+      "kind": "grid",
+      "title": "Nikia·推荐"
+    },
+    {
+      "id": "aijiao|madouchuanmei",
+      "kind": "grid",
+      "title": "爱交·麻豆传媒免费"
+    },
+    {
+      "id": "aijiao|tianmeichuanmei",
+      "kind": "grid",
+      "title": "爱交·天美传媒免费"
+    },
+    {
+      "id": "aijiao|tangxin",
+      "kind": "grid",
+      "title": "爱交·糖心Vlog免费"
+    },
+    {
+      "id": "aijiao|bingganjiejie",
+      "kind": "grid",
+      "title": "爱交·饼干姐姐免费"
+    },
+    {
+      "id": "aijiao|hongkongdoll",
+      "kind": "grid",
+      "title": "爱交·玩偶姐姐免费"
+    },
+    {
+      "id": "aijiao|guodongchuanmei",
+      "kind": "grid",
+      "title": "爱交·果冻传媒免费"
+    },
+    {
+      "id": "aijiao|xingkongchuanmei",
+      "kind": "grid",
+      "title": "爱交·星空传媒免费"
+    },
+    {
+      "id": "aijiao|jingdong",
+      "kind": "grid",
+      "title": "爱交·精东传媒免费"
+    },
+    {
+      "id": "aijiao|91zhipianchang",
+      "kind": "grid",
+      "title": "爱交·91制片厂免费"
+    },
+    {
+      "id": "aijiao|tag:探花",
+      "kind": "grid",
+      "title": "爱交·探花免费"
+    },
+    {
+      "id": "aijiao|tag:自拍",
+      "kind": "grid",
+      "title": "爱交·自拍免费"
+    },
+    {
+      "id": "xv|麻豆",
+      "kind": "grid",
+      "title": "XVideos·麻豆免费搜索"
+    },
+    {
+      "id": "xv|chinese webcam",
+      "kind": "grid",
+      "title": "XVideos·中国网红搜索"
+    },
+    {
+      "id": "xv|home",
+      "kind": "grid",
+      "title": "XVideos·首页"
+    },
+    {
+      "id": "xv|korean girl",
+      "kind": "grid",
+      "title": "XVideos·韩国"
+    },
+    {
+      "id": "xv|japanese",
+      "kind": "grid",
+      "title": "XVideos·日本"
+    },
+    {
+      "id": "xnxx|home",
+      "kind": "grid",
+      "title": "XNXX·首页"
+    },
+    {
+      "id": "xnxx|madou",
+      "kind": "grid",
+      "title": "XNXX·麻豆免费搜索"
+    },
+    {
+      "id": "teenxy|asian-porn",
+      "kind": "grid",
+      "title": "TEENXY·亚洲"
+    },
+    {
+      "id": "teenxy|beautiful",
+      "kind": "grid",
+      "title": "TEENXY·精选"
+    },
+    {
+      "id": "teenxy|couple",
+      "kind": "grid",
+      "title": "TEENXY·双人"
+    },
+    {
+      "id": "teenxy|search/WOWGIRLS",
+      "kind": "grid",
+      "title": "TEENXY·WOWGIRLS高画质搜索"
+    },
+    {
+      "id": "teenxy|search/Vixen",
+      "kind": "grid",
+      "title": "TEENXY·Vixen搜索"
+    },
+    {
+      "id": "teenxy|search/blonde",
+      "kind": "grid",
+      "title": "TEENXY·金发搜索"
+    },
+    {
+      "id": "porntrex|latest-updates",
+      "kind": "grid",
+      "title": "Porntrex·最新"
+    },
+    {
+      "id": "porntrex|categories/asian",
+      "kind": "grid",
+      "title": "Porntrex·亚洲"
+    },
+    {
+      "id": "ph|asian",
+      "kind": "grid",
+      "title": "Pornhub·亚洲"
+    },
+    {
+      "id": "ph|mv",
+      "kind": "grid",
+      "title": "Pornhub·热门趋势"
+    },
+    {
+      "id": "ph|new",
+      "kind": "grid",
+      "title": "Pornhub·最新"
+    },
+    {
+      "id": "eporner|new",
+      "kind": "grid",
+      "title": "Eporner·首页全部"
+    },
+    {
+      "id": "eporner|asian",
+      "kind": "grid",
+      "title": "Eporner·亚洲"
+    },
+    {
+      "id": "eporner|madou",
+      "kind": "grid",
+      "title": "Eporner·麻豆免费搜索"
+    },
+    {
+      "id": "xhamster|new",
+      "kind": "grid",
+      "title": "xHamster·全部最新"
+    },
+    {
+      "id": "xhamster|asian",
+      "kind": "grid",
+      "title": "xHamster·亚洲"
+    },
+    {
+      "id": "youporn|new",
+      "kind": "grid",
+      "title": "YouPorn·首页全部"
+    },
+    {
+      "id": "redtube|new",
+      "kind": "grid",
+      "title": "RedTube·全部最新"
+    },
+    {
+      "id": "txxx|new",
+      "kind": "grid",
+      "title": "TXXX·最新"
+    },
+    {
+      "id": "txxx|asian",
+      "kind": "grid",
+      "title": "TXXX·亚洲"
+    },
+    {
+      "id": "txxx|madou",
+      "kind": "grid",
+      "title": "TXXX·麻豆免费搜索"
+    },
+    {
+      "id": "beeg|index",
+      "kind": "grid",
+      "title": "Beeg·首页全部"
+    },
+    {
+      "id": "beeg|asian",
+      "kind": "grid",
+      "title": "Beeg·亚洲"
+    },
+    {
+      "id": "cb|female",
+      "kind": "grid",
+      "title": "Chaturbate·直播·女"
+    },
+    {
+      "id": "cb|asia_female",
+      "kind": "grid",
+      "title": "Chaturbate·直播·亚洲女"
+    },
+    {
+      "id": "cb|chinese",
+      "kind": "grid",
+      "title": "Chaturbate·直播·中国"
+    },
+    {
+      "id": "sc|all",
+      "kind": "grid",
+      "title": "Stripchat·直播·全部"
+    },
+    {
+      "id": "sc|chinese",
+      "kind": "grid",
+      "title": "Stripchat·直播·中国"
+    }
+  ],
+  "entry": "plugin.ts",
+  "group": "vod_drama",
+  "icon": "icon.svg",
+  "id": "baoyu",
+  "label": "鲍鱼tv",
+  "name": "BaoyuTV",
+  "network": {
+    "allowedHosts": [
+      "aijiaox.com",
+      "*.aijiaox.com",
+      "teenxy.com",
+      "*.teenxy.com",
+      "www.xvideos.com",
+      "*.xvideos.com",
+      "www.xnxx.com",
+      "*.xnxx.com",
+      "www.porntrex.com",
+      "*.porntrex.com",
+      "www.pornhub.com",
+      "*.pornhub.com",
+      "www.eporner.com",
+      "*.eporner.com",
+      "xhamster.com",
+      "*.xhamster.com",
+      "*.xhcdn.com",
+      "www.youporn.com",
+      "*.youporn.com",
+      "*.ypncdn.com",
+      "www.redtube.com",
+      "*.redtube.com",
+      "*.rdtcdn.com",
+      "txxx.com",
+      "*.txxx.com",
+      "beeg.com",
+      "*.externulls.com",
+      "*.beeg.com",
+      "chaturbate.com",
+      "*.chaturbate.com",
+      "*.mmcdn.com",
+      "xlivesex.com",
+      "*.xlivesex.com",
+      "*.stripchats.io",
+      "stripchats.io",
+      "*.stripol.com",
+      "stripchat.global",
+      "stripchat.cam",
+      "stripchat.com",
+      "*.stripchat.com",
+      "*.doppiocdn.com",
+      "*.doppiocdn.org",
+      "*.doppiocdn.net",
+      "*.doppiocdn.media",
+      "*.ahcdn.com"
+    ],
+    "baseUrl": "https://teenxy.com",
+    "proxyPolicy": "system"
+  },
+  "optionalFeatures": [
+    "poster_transform.v1"
+  ],
+  "searchHint": "搜索鲍鱼tv视频（成人内容）",
+  "version": "2.0.3"
+}
