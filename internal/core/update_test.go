@@ -230,7 +230,7 @@ func TestUpdateCheckFallsBackToGitHubWhenPrimaryR2Stalls(t *testing.T) {
 	oldClient := updateClient
 	updateClient = &http.Client{
 		Transport: netproxy.WithReleaseMirror(roundTripFunc(func(req *http.Request) (*http.Response, error) {
-			switch strings.TrimPrefix(req.URL.Path, "/margbug01/MyDouyin/releases/latest/download/") {
+			switch strings.TrimPrefix(req.URL.Path, "/gangxiaoji/MyDouyin/releases/latest/download/") {
 			case "SHA256SUMS":
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(sums.String())), Request: req}, nil
 			case "update-linux-amd64.json":
@@ -424,7 +424,7 @@ func TestUpdateFallsBackToSHA256SUMSWhenMobileLatestUnavailable(t *testing.T) {
 	}
 }
 
-func TestUpdateMobileMirrorFallbackUsesMobileLatestReleaseTag(t *testing.T) {
+func TestUpdateMobileMirrorFallbackUsesForkLatestRelease(t *testing.T) {
 	apkName := "mydouyin-tv-0.4.0-arm64-v8a.apk"
 	apkBytes := []byte(strings.Repeat(apkName, 1024))
 	apkSum := sha256.Sum256(apkBytes)
@@ -445,7 +445,7 @@ func TestUpdateMobileMirrorFallbackUsesMobileLatestReleaseTag(t *testing.T) {
 			githubPaths = append(githubPaths, req.URL.Path)
 			mu.Unlock()
 			switch req.URL.Path {
-			case "/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json":
+			case "/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json":
 				return &http.Response{
 					StatusCode:    200,
 					Header:        http.Header{"Content-Type": {"application/json"}},
@@ -453,7 +453,7 @@ func TestUpdateMobileMirrorFallbackUsesMobileLatestReleaseTag(t *testing.T) {
 					ContentLength: int64(len(manifestJSON)),
 					Request:       req,
 				}, nil
-			case "/margbug01/MyDouyin/releases/download/mobile-latest/" + apkName:
+			case "/gangxiaoji/MyDouyin/releases/latest/download/" + apkName:
 				return &http.Response{
 					StatusCode:    200,
 					Body:          io.NopCloser(strings.NewReader(string(apkBytes))),
@@ -496,8 +496,8 @@ func TestUpdateMobileMirrorFallbackUsesMobileLatestReleaseTag(t *testing.T) {
 	mu.Lock()
 	paths := append([]string(nil), githubPaths...)
 	mu.Unlock()
-	wantManifest := "/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json"
-	wantAPK := "/margbug01/MyDouyin/releases/download/mobile-latest/" + apkName
+	wantManifest := "/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json"
+	wantAPK := "/gangxiaoji/MyDouyin/releases/latest/download/" + apkName
 	if len(paths) != 2 || paths[0] != wantManifest || paths[1] != wantAPK {
 		t.Fatalf("github mirror paths = %v, want [%s %s]", paths, wantManifest, wantAPK)
 	}

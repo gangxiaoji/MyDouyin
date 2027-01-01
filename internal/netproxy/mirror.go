@@ -84,15 +84,17 @@ var releaseMirrors = []struct {
 	prefix, repo, tag string
 	exact             bool
 }{
-	{"mobile-latest.json", "margbug01/MyDouyin", "mobile-latest", true},
+	// Fork: mobile entries serve from this repo's latest release (versioned tags),
+	// not upstream's rolling mobile-latest tag; preserve on upstream merges.
+	{"mobile-latest.json", "gangxiaoji/MyDouyin", "", true},
 	{"sidestore-source.json", "margbug01/MyDouyin", "mobile-latest", true},
-	{"mydouyin-tv-", "margbug01/MyDouyin", "mobile-latest", false},
+	{"mydouyin-tv-", "gangxiaoji/MyDouyin", "", false},
 	{"mydouyin-ios-", "margbug01/MyDouyin", "mobile-latest", false},
 	{"companion-latest.json", "margbug01/MyDouyin", "", true},
 	{"update-", "margbug01/MyDouyin", "", false},
 	{"mydouyin-", "margbug01/MyDouyin", "", false},
 	{"mydouyin_", "margbug01/MyDouyin", "", false},  // .deb
-	{"SHA256SUMS", "margbug01/MyDouyin", "", false}, // the TV's legacy update check (#304)
+	{"SHA256SUMS", "gangxiaoji/MyDouyin", "", false}, // the TV's legacy update check (#304); fork release
 	{"tvbox-engine", "margbug01/xiugou-tv", "", false},
 }
 

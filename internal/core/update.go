@@ -29,8 +29,10 @@ import (
 // retried on GitHub (netproxy.WithReleaseMirror).
 
 // releaseBase is where the release files are; tests point it elsewhere.
-// Fork: the independent package updates from this repo's Releases, not upstream's pages.dev/R2.
-var releaseBase = "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/"
+// Fork: this name is virtual only. WithReleaseMirror resolves it through the mirror
+// chain, whose mobile entries point at this fork's Releases (netproxy.releaseMirrors),
+// so the independent package updates from gangxiaoji/MyDouyin, never upstream pages.dev/R2.
+var releaseBase = "https://mydouyin.pages.dev/mydouyin/"
 
 var updateProxy netproxy.Resolver
 

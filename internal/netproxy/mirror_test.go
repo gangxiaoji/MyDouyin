@@ -38,10 +38,10 @@ func TestReleaseMirrorFetchesFromGitHub(t *testing.T) {
 		{"https://mydouyin.pages.dev/mydouyin/mydouyin-0.2.76-to-0.2.77-windows-amd64.delta", "https://github.com/margbug01/MyDouyin/releases/latest/download/mydouyin-0.2.76-to-0.2.77-windows-amd64.delta"},
 		{"https://mydouyin.pages.dev/mydouyin/mydouyin-0.3.19-windows-amd64.tar.gz", "https://github.com/margbug01/MyDouyin/releases/latest/download/mydouyin-0.3.19-windows-amd64.tar.gz"},
 		{"https://mydouyin.pages.dev/mydouyin/tvbox-engine.json", "https://github.com/margbug01/xiugou-tv/releases/latest/download/tvbox-engine.json"},
-		{"https://mydouyin.pages.dev/mydouyin/SHA256SUMS", "https://github.com/margbug01/MyDouyin/releases/latest/download/SHA256SUMS"},
-		{"https://mydouyin.pages.dev/mydouyin/mobile-latest.json", "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json"},
-		{"https://mydouyin.pages.dev/mydouyin/mydouyin-tv-0.4.0-arm64-v8a.apk", "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.0-arm64-v8a.apk"},
-		{"https://mydouyin.pages.dev/mydouyin/mydouyin-tv-api22-0.4.0-armeabi-v7a.apk", "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-api22-0.4.0-armeabi-v7a.apk"},
+		{"https://mydouyin.pages.dev/mydouyin/SHA256SUMS", "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/SHA256SUMS"},
+		{"https://mydouyin.pages.dev/mydouyin/mobile-latest.json", "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json"},
+		{"https://mydouyin.pages.dev/mydouyin/mydouyin-tv-0.4.0-arm64-v8a.apk", "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mydouyin-tv-0.4.0-arm64-v8a.apk"},
+		{"https://mydouyin.pages.dev/mydouyin/mydouyin-tv-api22-0.4.0-armeabi-v7a.apk", "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mydouyin-tv-api22-0.4.0-armeabi-v7a.apk"},
 		{"https://mydouyin.pages.dev/mydouyin/mydouyin-ios-0.4.0-unsigned.ipa", "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-ios-0.4.0-unsigned.ipa"},
 		{"https://mydouyin.pages.dev/mydouyin/hg-playback.json", ""},
 	} {
@@ -63,7 +63,7 @@ func TestReleaseMirrorFetchesFromGitHub(t *testing.T) {
 func TestReleaseMirrorFallsBackWhenPrimaryStallsOrReturnsHTTPError(t *testing.T) {
 	t.Setenv(envReleaseBase, "https://"+releaseHost+releasePath)
 	const target = "https://mydouyin.pages.dev/mydouyin/SHA256SUMS"
-	const mirror = "https://github.com/margbug01/MyDouyin/releases/latest/download/SHA256SUMS"
+	const mirror = "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/SHA256SUMS"
 
 	t.Run("blackholed primary does not starve GitHub mirror under caller deadline", func(t *testing.T) {
 		var got []string
@@ -202,7 +202,7 @@ func TestReleaseMirrorFallsBackWhenPrimaryStallsOrReturnsHTTPError(t *testing.T)
 		if sawHeaders[1].url != "https://mydouyin.pages.dev/mydouyin/mobile-latest.json" {
 			t.Fatalf("mobile-latest.json primary url = %s", sawHeaders[1].url)
 		}
-		if sawHeaders[4].url != "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json" {
+		if sawHeaders[4].url != "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json" {
 			t.Fatalf("mobile-latest.json mirror url = %s", sawHeaders[4].url)
 		}
 		for i := 5; i < 8; i++ {
@@ -216,7 +216,7 @@ func TestReleaseMirrorFallsBackWhenPrimaryStallsOrReturnsHTTPError(t *testing.T)
 func TestReleaseMirrorMultiMirrorChainAndChinaFallback(t *testing.T) {
 	t.Setenv(envReleaseBase, "https://"+releaseHost+releasePath)
 	const target = "https://mydouyin.pages.dev/mydouyin/mobile-latest.json"
-	const wantGH = "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json"
+	const wantGH = "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json"
 	const wantProxy1 = "https://wget.la/" + wantGH
 	const wantProxy2 = "https://gh-proxy.org/" + wantGH
 
@@ -288,7 +288,7 @@ func TestReleaseMirrorMultiMirrorChainAndChinaFallback(t *testing.T) {
 
 		// Follow-up APK download should go straight to sticky gh-proxy.org.
 		const apk = "https://mydouyin.pages.dev/mydouyin/mydouyin-tv-0.4.11-arm64-v8a.apk"
-		const wantAPKProxy = "https://gh-proxy.org/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.11-arm64-v8a.apk"
+		const wantAPKProxy = "https://gh-proxy.org/https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mydouyin-tv-0.4.11-arm64-v8a.apk"
 		req2, _ := http.NewRequest(http.MethodGet, apk, nil)
 		resp2, err := rt.RoundTrip(req2)
 		if err != nil || resp2.StatusCode != 200 {
@@ -454,7 +454,7 @@ func TestReleaseMirrorRewritesLegacyImclawdHost(t *testing.T) {
 		t.Fatalf("legacy host RoundTrip failed: resp=%v err=%v got=%v", resp, err, got)
 	}
 	resp.Body.Close()
-	if len(got) != 1 || got[0] != "https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mobile-latest.json" {
+	if len(got) != 1 || got[0] != "https://github.com/gangxiaoji/MyDouyin/releases/latest/download/mobile-latest.json" {
 		t.Fatalf("legacy host requests = %v, want GitHub", got)
 	}
 	baseURLs := ReleaseBaseURLs("https://dl.imclawd.tech/mydouyin/hg-playback.json")

@@ -53,7 +53,7 @@ MyDouyin 基于 Go 与 [MyGo](https://github.com/egoist/mygo) 构建，在一个
 > [!NOTE]
 > **Fork 说明**：本仓库是上游 [margbug01/MyDouyin](https://github.com/margbug01/MyDouyin) 的 fork，由 [gangxiaoji](https://github.com/gangxiaoji) 维护（本地 `upstream` remote 指向原仓库）。维护口径为 **Android-only**：本 fork 只跟进、审查、测试、合并与发布 Android 相关代码与功能；桌面（macOS / Windows / Linux）、iOS、Web / Docker 等其他平台的代码、提交与发版不纳入本 fork，对应平台的上游改动不合入。同步上游 Android 改动前须核对不破坏本 fork 已有改动，并保持原有插件协议兼容；本 fork 自行新增的插件规范须写入文档。
 >
-> **独立版发版**：自 `mobile-v0.4.27` 起，本 fork 的 Android 包使用独立 `applicationId` **`com.gangxiaoji.mydouyin.tv`** 与 fork 专属签名（仅存于本仓库 GitHub Actions Secrets，不进仓库），可与上游版共存安装；上游包名 `dev.margbug.mydouyin.tv` 不再由本 fork 发布。Kotlin `namespace` 仍为 `dev.margbug.mydouyin.tv`（JNI 绑定，勿改）。发版只走 `.github/workflows/android-release.yml`（tag `mobile-v*` 触发，Actions 内构建 Go 核心并签名打包，产物发到本仓库 Releases，含 `mobile-latest.json` 与 `SHA256SUMS`）；仓库自带 `scripts/release-mobile.sh` 默认发往上游仓库/R2，本 fork 禁止使用。应用内自更新读取本仓库 Releases 的 `latest/download/`。从上游代码选择性合入时，`applicationId`、本条说明与 `internal/core/update.go` 的 `releaseBase` 为 fork 专有改动，冲突时保留 fork 版。
+> **独立版发版**：自 `mobile-v0.4.27` 起，本 fork 的 Android 包使用独立 `applicationId` **`com.gangxiaoji.mydouyin.tv`** 与 fork 专属签名（仅存于本仓库 GitHub Actions Secrets，不进仓库），可与上游版共存安装；上游包名 `dev.margbug.mydouyin.tv` 不再由本 fork 发布。Kotlin `namespace` 仍为 `dev.margbug.mydouyin.tv`（JNI 绑定，勿改）。发版只走 `.github/workflows/android-release.yml`（tag `mobile-v*` 触发，Actions 内构建 Go 核心并签名打包，产物发到本仓库 Releases，含 `mobile-latest.json` 与 `SHA256SUMS`）；仓库自带 `scripts/release-mobile.sh` 默认发往上游仓库/R2，本 fork 禁止使用。应用内自更新读取本仓库 Releases 的 `latest/download/`。从上游代码选择性合入时，`applicationId`、本条说明与 `internal/core/update.go` 的 `releaseBase` 为 fork 专有改动，冲突时保留 fork 版（移动端更新映射在 `internal/netproxy/mirror.go` 的 `releaseMirrors`，fork 指向本仓库 latest release）。
 
 ---
 
