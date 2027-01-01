@@ -681,6 +681,21 @@ func parseLiveStreams(stream rawStreamURL) (streams []LiveStream, qualities []Qu
 		return streams[i].Name < streams[j].Name
 	})
 
+	// One stream goes by one name: hls_pull_url_map mostly gives FULL_HD1 the
+	// address of HD1, whose re-encode it is (#1959). Sorted finest first, the
+	// last of such a run has the name that does not promise more.
+	own := streams[:0]
+	for i, st := range streams {
+		if i+1 < len(streams) {
+			next := streams[i+1]
+			if st.URL == next.URL && st.FLV == next.FLV && st.OriginalFLV == next.OriginalFLV {
+				continue
+			}
+		}
+		own = append(own, st)
+	}
+	streams = own
+
 	dedup := streams[:0]
 	seen := make(map[string]int, len(streams))
 	for _, st := range streams {

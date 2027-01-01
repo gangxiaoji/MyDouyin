@@ -3327,12 +3327,16 @@ func playLive(ctx context.Context, scope *PlayScope, s *PlaySession, v dy.Video,
 		var lu string
 		if lu, err = scope.Stream(ctx, u, opts, false); err == nil {
 			s.StreamURL, s.StreamType = lu, streamType(lu)
-			for _, st := range l.Streams {
-				s.Qualities = append(s.Qualities, Quality{
-					ID:     st.Name,
-					Label:  st.Name,
-					Active: u == st.URL || u == st.BackupURL || u == st.FLV || u == st.BackupFLV,
-				})
+			has := func(st dy.LiveStream) bool {
+				return u == st.URL || u == st.BackupURL || u == st.FLV || u == st.BackupFLV
+			}
+			// The quality asked for, where two share the address; only one is playing (#1959).
+			playing := idx
+			if idx < 0 || !has(l.Streams[idx]) {
+				playing = slices.IndexFunc(l.Streams, has)
+			}
+			for i, st := range l.Streams {
+				s.Qualities = append(s.Qualities, Quality{ID: st.Name, Label: st.Name, Active: i == playing})
 			}
 			return nil
 		}

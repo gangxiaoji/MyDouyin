@@ -1026,6 +1026,7 @@ internal fun liveListFor(card: MediaCard, list: List<MediaCard>): LiveList {
 }
 
 internal const val MAX_LIVE_AUTO_DOWNGRADES = 4
+private const val LIVE_REOPEN_REARM_MS = 60_000L
 internal const val MAX_PREFETCHED = 2
 internal const val MAX_UNDECODABLE_SKIPS = 3
 /** How long a plugin's line has to play before the lines that failed are tried again, as on the desktop (#1752). */
@@ -1791,7 +1792,7 @@ class AppViewModel internal constructor(
     private val stepDowns = HashMap<String, StepDown>()
     private var liveRecoveryRoomKey = ""
     private var liveAutoDowngradeCount = 0
-    private var liveFreshReconnectAttempted = false
+    private var liveReopenedAtMs: Long? = null
     internal var resolveJob: Job? = null
     private val douyinRecommendations = (DOUYIN_RECOMMEND_CHANNELS + "picks").associateBy { feedKey(Mode.DOUYIN, it) }
     private val pendingDislikes = mutableSetOf<String>()
@@ -5764,7 +5765,7 @@ class AppViewModel internal constructor(
     private fun resetLiveRecoveryState() {
         liveRecoveryRoomKey = ""
         liveAutoDowngradeCount = 0
-        liveFreshReconnectAttempted = false
+        liveReopenedAtMs = null
     }
 
     private fun ensureLiveRecoveryRoom(session: PlaySession) {
@@ -5772,7 +5773,7 @@ class AppViewModel internal constructor(
         if (liveRecoveryRoomKey != key) {
             liveRecoveryRoomKey = key
             liveAutoDowngradeCount = 0
-            liveFreshReconnectAttempted = false
+            liveReopenedAtMs = null
         }
     }
 
@@ -5781,22 +5782,28 @@ class AppViewModel internal constructor(
         val r = playback.request ?: return false
         if (!s.isLive) return false
         ensureLiveRecoveryRoom(s)
+        // A 4xxx is the decoder's, which the same stream would fail again.
+        if (e.errorCode / 1000 != 4 && reopenLiveOnce(r)) return true
         val next = nextLowerLiveQuality(s.qualities)
-        if (next != null && liveAutoDowngradeCount < MAX_LIVE_AUTO_DOWNGRADES) {
-            liveAutoDowngradeCount++
-            showToast("直播流中断，已自动切换至${next.label}")
-            playback.prepareSwitch(playOrigin)
-            resolve(r.copy(quality = next.id), startAtSec = null)
-            return true
-        }
-        if (!liveFreshReconnectAttempted) {
-            liveFreshReconnectAttempted = true
-            showToast("直播连接中断，正在自动重连…")
-            playback.prepareSwitch(playOrigin)
-            resolve(r, startAtSec = null)
-            return true
-        }
-        return false
+        if (next == null || liveAutoDowngradeCount >= MAX_LIVE_AUTO_DOWNGRADES) return reopenLiveOnce(r)
+        liveAutoDowngradeCount++
+        showToast("直播流中断，已自动切换至${next.label}")
+        playback.prepareSwitch(playOrigin)
+        resolve(r.copy(quality = next.id), startAtSec = null)
+        return true
+    }
+
+    /**
+     * Opens the room again at the quality it has: a connection that broke once says nothing of the quality (#1959).
+     * False when that was done in the last [LIVE_REOPEN_REARM_MS], so what follows is not by chance.
+     */
+    private fun reopenLiveOnce(r: PlayRequest): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (liveReopenedAtMs.let { it != null && now - it < LIVE_REOPEN_REARM_MS }) return false
+        liveReopenedAtMs = now
+        playback.prepareSwitch(playOrigin)
+        resolve(r, startAtSec = null)
+        return true
     }
 
     internal fun onLivePlayerStall(): Boolean {
@@ -5804,7 +5811,7 @@ class AppViewModel internal constructor(
         val r = playback.request ?: return false
         if (!s.isLive) return false
         ensureLiveRecoveryRoom(s)
-        val next = nextLowerLiveQuality(s.qualities) ?: return false
+        val next = nextLowerLiveQuality(s.qualities) ?: return reopenLiveOnce(r)
         if (liveAutoDowngradeCount >= MAX_LIVE_AUTO_DOWNGRADES) return false
         liveAutoDowngradeCount++
         showToast("网络卡顿，已自动降低画质至${next.label}")

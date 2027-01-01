@@ -2006,6 +2006,13 @@ class PlaybackController(
     }
 }
 
+/**
+ * Target durations a live playlist may go without a new segment. The core cuts a room into fragments of 0.4 s, so its
+ * target is 1 s, and Media3's own 3.5 made an error of any pause of the network that outlasted the buffer (#1959).
+ * Past [LiveStallTracker]'s 12 s, which then decides.
+ */
+private const val LIVE_PLAYLIST_PATIENCE = 15.0
+
 /** The Media3 source for [s]: the main player and the live grid's extra rooms open streams alike. */
 @OptIn(UnstableApi::class)
 internal fun buildMediaSource(core: CoreClient, s: PlaySession, traffic: TrafficCounter? = null): MediaSource {
@@ -2021,7 +2028,9 @@ internal fun buildMediaSource(core: CoreClient, s: PlaySession, traffic: Traffic
         if (s.isLive && !s.liveDvr) setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(4_000).build())
     }.build()
     val video = when (s.streamKind) {
-        StreamType.HLS -> HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(item)
+        StreamType.HLS -> HlsMediaSource.Factory(http).setAllowChunklessPreparation(true)
+            .apply { if (s.isLive) setPlaylistTrackerFactory(patientPlaylistTracker(LIVE_PLAYLIST_PATIENCE)) }
+            .createMediaSource(item)
         StreamType.DASH -> DashMediaSource.Factory(http).createMediaSource(item)
         StreamType.PROGRESSIVE -> SubtitlesWaitOutLoadErrors(ProgressiveMediaSource.Factory(http).createMediaSource(item))
     }
