@@ -103,7 +103,9 @@ jobs:
           } > tv/android/keystore.properties
 
       - name: Build Go core + signed release APKs (standard)
-        run: scripts/build-android-tv.sh --version "$VERSION" --release-dir "$PWD/stage" release
+        run: |
+          mkdir -p "$PWD/stage"
+          scripts/build-android-tv.sh --version "$VERSION" --release-dir "$PWD/stage" release
 
       - name: Verify APKs are signed and carry the independent package
         run: |
