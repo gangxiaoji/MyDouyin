@@ -836,6 +836,14 @@ type CollectionService interface {
 	CollectionVideos(ctx context.Context, collection Collection) (Collection, []Video, error)
 }
 
+// SeasonSubscriptionService is 订阅合集: the 合集 a video is in, kept among
+// what CollectedFolders lists.
+type SeasonSubscriptionService interface {
+	// SeasonSubscribed reports whether the account subscribes to the 合集 bvid is in.
+	SeasonSubscribed(ctx context.Context, bvid string) (bool, error)
+	SubscribeSeason(ctx context.Context, seasonID int64, on bool) error
+}
+
 // SpaceCollectionService lists what an uploader groups their videos in: 合集,
 // and the older 系列, whose Collection.Season is false. Neither needs a login.
 type SpaceCollectionService interface {
