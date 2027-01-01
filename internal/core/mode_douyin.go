@@ -2741,6 +2741,9 @@ func dyUserCard(e *env, videos *videoCache, users *userCache, u dy.User, signedI
 	users.put(u)
 	extra := creatorExtra(u.FollowStatus > 0, signedIn && (u.UID != "" || u.ID != ""), u.Signature, u.Followers, int64(u.Liked), int64(u.Works))
 	extra["uid"], extra["handle"], extra["place"], extra["following"] = u.UID, u.Handle, u.Place, u.Following
+	if segs := dySignatureSegments(u); segs != nil {
+		extra["signatureSegments"] = segs
+	}
 	badge := ""
 	if u.Live != nil {
 		if rid := cardID(*u.Live); rid != "" && rid != "live:" {
@@ -2764,6 +2767,27 @@ func dyUserCard(e *env, videos *videoCache, users *userCache, u dy.User, signedI
 		Badge:       badge,
 		Extra:       extra,
 	}
+}
+
+// dySignatureSegments is u's signature in runs, its @某人 each with the account
+// it opens; nil for one that names nobody (#1977).
+func dySignatureSegments(u dy.User) []CommentSegment {
+	var segs []CommentSegment
+	last := 0
+	for _, m := range slices.SortedStableFunc(slices.Values(u.SignatureMentions), func(a, b dy.Mention) int { return a.Start - b.Start }) {
+		if m.Start < last {
+			continue
+		}
+		if m.Start > last {
+			segs = append(segs, CommentSegment{Kind: "text", Text: u.Signature[last:m.Start]})
+		}
+		segs = append(segs, CommentSegment{Kind: "mention", Text: u.Signature[m.Start:m.End], AuthorID: m.SecUID})
+		last = m.End
+	}
+	if segs != nil && last < len(u.Signature) {
+		segs = append(segs, CommentSegment{Kind: "text", Text: u.Signature[last:]})
+	}
+	return segs
 }
 
 func dyUserSummary(u dy.User) string {

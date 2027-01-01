@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.margbug.mydouyin.tv.core.Aspect
+import dev.margbug.mydouyin.tv.core.CommentSegment
 import dev.margbug.mydouyin.tv.core.MediaCard
 import dev.margbug.mydouyin.tv.core.Mode
 import dev.margbug.mydouyin.tv.core.VerifyChallenge
@@ -47,9 +48,11 @@ import dev.margbug.mydouyin.tv.remote.KeyInput
 import dev.margbug.mydouyin.tv.remote.KeyPhase
 import dev.margbug.mydouyin.tv.remote.RemoteKey
 import dev.margbug.mydouyin.tv.ui.phone.AuthorWorksPosition
+import dev.margbug.mydouyin.tv.ui.phone.ExpandableBio
 import dev.margbug.mydouyin.tv.ui.phone.NewestWorksButton
 import dev.margbug.mydouyin.tv.ui.phone.PhoneCreatorScreen
 import dev.margbug.mydouyin.tv.ui.phone.PlayingWorkBadge
+import dev.margbug.mydouyin.tv.ui.phone.creatorHeroInfo
 import dev.margbug.mydouyin.tv.ui.theme.Glyph
 import dev.margbug.mydouyin.tv.ui.theme.TvColors
 import dev.margbug.mydouyin.tv.ui.theme.TvDims
@@ -122,6 +125,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
     val handle = hero?.extra?.get("handle")?.jsonPrimitive?.contentOrNull.orEmpty()
     val place = hero?.extra?.get("place")?.jsonPrimitive?.contentOrNull.orEmpty()
     val signature = hero?.extra?.get("signature")?.jsonPrimitive?.contentOrNull.orEmpty()
+    val signatureSegments = remember(hero) { creatorHeroInfo(hero).signatureSegments }
     val followers = hero?.extra?.get("followers")?.jsonPrimitive?.intOrNull ?: 0
     val liked = hero?.extra?.get("liked")?.jsonPrimitive?.intOrNull ?: 0
     val works = hero?.extra?.get("works")?.jsonPrimitive?.intOrNull ?: 0
@@ -191,6 +195,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
                             identityLine = identityLine,
                             statLine = statLine,
                             signature = signature,
+                            signatureSegments = signatureSegments,
                             canFollow = canFollow,
                             followed = followed,
                             followBusy = ui.followBusy,
@@ -200,6 +205,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
                             firstFocus = if (items.isEmpty()) firstFocus else null,
                             onBack = { vm.onKey(KeyInput(RemoteKey.BACK, KeyPhase.DOWN)) },
                             onToggleFollow = vm::toggleCreatorFollow,
+                            onMention = { vm.openCreator(ui.source, it) },
                             onOpenLive = { card -> vm.openCard(card, listOf(card)) },
                         )
                     }
@@ -279,6 +285,7 @@ private fun CreatorHeader(
     identityLine: String,
     statLine: String,
     signature: String,
+    signatureSegments: List<CommentSegment>,
     canFollow: Boolean,
     followed: Boolean,
     followBusy: Boolean,
@@ -288,6 +295,7 @@ private fun CreatorHeader(
     firstFocus: FocusRequester?,
     onBack: () -> Unit,
     onToggleFollow: () -> Unit,
+    onMention: (CommentSegment) -> Unit,
     onOpenLive: (MediaCard) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -311,7 +319,9 @@ private fun CreatorHeader(
                 if (statLine.isNotEmpty()) {
                     Text(statLine, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (signature.isNotEmpty()) {
+                if (signature.isNotEmpty() && !isTv) {
+                    ExpandableBio(signature, MaterialTheme.typography.bodySmall, TvColors.textDim, "展开更多", signatureSegments, onMention)
+                } else if (signature.isNotEmpty()) {
                     Text(signature, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }

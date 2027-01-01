@@ -39,6 +39,7 @@ import dev.margbug.mydouyin.tv.core.ComicChapter
 import dev.margbug.mydouyin.tv.core.ComicPromptReply
 import dev.margbug.mydouyin.tv.core.Comment
 import dev.margbug.mydouyin.tv.core.CommentPage
+import dev.margbug.mydouyin.tv.core.CommentSegment
 import dev.margbug.mydouyin.tv.core.CompanionPeer
 import dev.margbug.mydouyin.tv.core.CompanionStatus
 import dev.margbug.mydouyin.tv.core.CoreClient
@@ -4002,6 +4003,10 @@ class AppViewModel internal constructor(
             authorToken = card.authorToken,
         )
     }
+
+    /** The account an @某人 in a signature names. */
+    internal fun openCreator(source: Mode, mention: CommentSegment) =
+        openCreator(source, mention.authorId, mention.text.removePrefix("@").trim())
 
     fun openCurrentPlayerCreator() {
         playerCreator()?.let(::openCreator)

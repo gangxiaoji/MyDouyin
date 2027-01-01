@@ -769,9 +769,12 @@ data class Comment(
     val translatable: Boolean = false,
 )
 
-/** A run of a comment's text: kind is "text", "emote" (drawn from [url]), "mention", "url" or "search". */
+/**
+ * A run of a comment's text, or of a creator's signature: kind is "text", "emote" (drawn from [url]), "mention", "url"
+ * or "search". A signature's mention opens [authorId]'s page.
+ */
 @Serializable
-data class CommentSegment(val kind: String = "text", val text: String = "", val url: String = "", val size: Int = 0)
+data class CommentSegment(val kind: String = "text", val text: String = "", val url: String = "", val size: Int = 0, val authorId: String = "")
 
 @Serializable
 data class CommentReply(

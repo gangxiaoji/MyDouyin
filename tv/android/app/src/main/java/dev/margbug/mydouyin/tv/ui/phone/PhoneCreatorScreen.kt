@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,6 +61,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -79,24 +81,35 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.margbug.mydouyin.tv.R
 import dev.margbug.mydouyin.tv.core.Aspect
+import dev.margbug.mydouyin.tv.core.CommentSegment
+import dev.margbug.mydouyin.tv.core.CoreJson
 import dev.margbug.mydouyin.tv.core.ErrorAction
 import dev.margbug.mydouyin.tv.core.ErrorDetail
 import dev.margbug.mydouyin.tv.core.FilterGroup
@@ -136,11 +149,14 @@ import dev.margbug.mydouyin.tv.ui.designsystem.PhoneSecondaryButton
 import dev.margbug.mydouyin.tv.ui.designsystem.PhoneText
 import dev.margbug.mydouyin.tv.ui.designsystem.PhoneTypography
 import dev.margbug.mydouyin.tv.ui.designsystem.progressFillFor
+import dev.margbug.mydouyin.tv.ui.theme.LocalAccent
 import dev.margbug.mydouyin.tv.ui.theme.MyDouyinTvTheme
 import dev.margbug.mydouyin.tv.ui.theme.accentOf
 import dev.margbug.mydouyin.tv.ui.theme.onAccentInkOf
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -190,6 +206,8 @@ internal data class CreatorHeroInfo(
     val handle: String,
     val place: String,
     val signature: String,
+    /** [signature] in runs, its @某人 each with whom it opens; empty when it names nobody. */
+    val signatureSegments: List<CommentSegment>,
     val followers: String?,
     val following: String?,
     val likes: String?,
@@ -207,6 +225,8 @@ internal fun creatorHeroInfo(hero: MediaCard?): CreatorHeroInfo {
         handle = text("handle"),
         place = text("place").removePrefix("IP属地：").removePrefix("IP：").trim(),
         signature = text("signature"),
+        signatureSegments = (extra?.get("signatureSegments") as? JsonArray)
+            ?.let { runCatching { CoreJson.decodeFromJsonElement(ListSerializer(CommentSegment.serializer()), it) }.getOrNull() }.orEmpty(),
         followers = creatorStatText(extra, "followers"),
         following = creatorStatText(extra, "following"),
         likes = creatorStatText(extra, "likes", "liked"),
@@ -336,6 +356,7 @@ internal fun PhoneCreatorScreen(
                 }
             },
             toggleFollow = vm::toggleCreatorFollow,
+            openMention = { vm.openCreator(ui.source, it) },
             openLive = { p.liveCard?.let { vm.openCard(it, listOf(it)) } },
             openWork = { card -> vm.openCard(card, p.works, if (p.nameSearch) null else key) },
             workMenu = { card, i -> vm.openCardMenu(card, "$key/creator/${card.id}/$i", p.works, if (p.nameSearch) null else key) },
@@ -362,6 +383,7 @@ private class CreatorActions(
     val share: () -> Unit,
     val copyHandle: () -> Unit,
     val toggleFollow: () -> Unit,
+    val openMention: (CommentSegment) -> Unit,
     val openLive: () -> Unit,
     val openWork: (MediaCard) -> Unit,
     val workMenu: (MediaCard, Int) -> Unit,
@@ -687,7 +709,10 @@ private fun DouyinCreatorHeader(p: CreatorPage, actions: CreatorActions) {
                 InlineStat(p.info.followers ?: "—", "粉丝")
             }
             if (p.info.signature.isNotBlank()) {
-                ExpandableBio(p.info.signature, PhoneTypography.body.copy(fontSize = 14.sp, lineHeight = 21.sp), tokens.textPrimary, "展开更多")
+                ExpandableBio(
+                    p.info.signature, PhoneTypography.body.copy(fontSize = 14.sp, lineHeight = 21.sp), tokens.textPrimary, "展开更多",
+                    segments = p.info.signatureSegments, onMention = actions.openMention,
+                )
             }
             if (p.info.place.isNotEmpty()) {
                 PhoneText(
@@ -804,21 +829,69 @@ internal fun InlineStat(value: String, caption: String) {
     }
 }
 
+/**
+ * A signature folded to three lines. A tap on an @某人 among its [segments] opens it through [onMention]; anywhere else
+ * unfolds the rest. The tap is told apart by the glyph under it, for a link's 48dp touch target covers the lines around it.
+ */
 @Composable
-internal fun ExpandableBio(text: String, style: androidx.compose.ui.text.TextStyle, color: Color, expandLabel: String) {
+internal fun ExpandableBio(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    expandLabel: String,
+    segments: List<CommentSegment> = emptyList(),
+    onMention: (CommentSegment) -> Unit = {},
+) {
     var expanded by remember(text) { mutableStateOf(false) }
     var overflow by remember(text) { mutableStateOf(false) }
     val tokens = MyDouyinColors.current
+    val linkColor = LocalAccent.current
+    val bio = remember(text, segments, linkColor) {
+        if (segments.isEmpty()) return@remember AnnotatedString(text.trim())
+        buildAnnotatedString {
+            segments.forEachIndexed { i, run ->
+                if (run.kind != "mention" || run.authorId.isEmpty()) append(run.text)
+                else {
+                    pushStringAnnotation(BIO_MENTION, i.toString())
+                    withStyle(SpanStyle(color = linkColor)) { append(run.text) }
+                    pop()
+                }
+            }
+        }.trim() as AnnotatedString
+    }
+    val layout = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val open by rememberUpdatedState(onMention)
+    val mentions = remember(bio) { bio.getStringAnnotations(BIO_MENTION, 0, bio.length).map { segments[it.item.toInt()] } }
+    val folds = overflow || expanded
+    val taps = if (mentions.isEmpty()) {
+        Modifier.clickable(enabled = folds, role = Role.Button) { expanded = !expanded }
+    } else {
+        Modifier
+            .semantics {
+                customActions = mentions.map { CustomAccessibilityAction(it.text) { open(it); true } }
+                if (folds) onClick { expanded = !expanded; true }
+            }
+            .pointerInput(bio) {
+                detectTapGestures { at ->
+                    val hit = layout[0]?.glyphAt(at)?.let { bio.getStringAnnotations(BIO_MENTION, it, it + 1).firstOrNull() }
+                    if (hit != null) open(segments[hit.item.toInt()])
+                    else if (overflow || expanded) expanded = !expanded
+                }
+            }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BasicText(
-            text = text.trim(),
-            modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded },
+            text = bio,
+            modifier = taps,
             style = style.copy(color = color),
             maxLines = if (expanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = { if (!expanded) overflow = it.hasVisualOverflow },
+            onTextLayout = {
+                layout[0] = it
+                if (!expanded) overflow = it.hasVisualOverflow
+            },
         )
-        if (overflow || expanded) {
+        if (folds) {
             PhoneText(
                 text = if (expanded) "收起" else expandLabel,
                 modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded },
@@ -827,6 +900,16 @@ internal fun ExpandableBio(text: String, style: androidx.compose.ui.text.TextSty
             )
         }
     }
+}
+
+private const val BIO_MENTION = "mention"
+
+/** The character drawn at [at], or null past a line's end. */
+private fun TextLayoutResult.glyphAt(at: Offset): Int? {
+    val line = getLineForVerticalPosition(at.y)
+    if (at.x < getLineLeft(line) || at.x > getLineRight(line)) return null
+    val offset = getOffsetForPosition(at) // the nearest gap between two characters
+    return listOf(offset - 1, offset).firstOrNull { it in 0 until layoutInput.text.length && getLineForOffset(it) == line && getBoundingBox(it).let { b -> at.x >= b.left && at.x <= b.right } }
 }
 
 @Composable

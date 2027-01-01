@@ -173,6 +173,12 @@ func contractFixtures() map[string]any {
 			QRLogins: []QRLogin{{ID: "main", Title: "主站扫码登录"}},
 		},
 		"mediaCard": card,
+		"creatorHero": dyUserCard(nil, nil, nil, dy.User{
+			ID: "sec-u1", UID: "2001", Name: "林", Handle: "52451718156", Place: "河南",
+			Signature:         "恩师@小臭鱼香rose（恩师SHUE） 加油",
+			SignatureMentions: []dy.Mention{{Start: len("恩师"), End: len("恩师@小臭鱼香rose（恩师SHUE）"), SecUID: "sec-m1"}},
+			Followers:         55000, Following: 1287, Liked: 301000, Works: 34,
+		}, true),
 		"channelsResponse": map[string]any{
 			"channels": []ChannelTab{
 				{ID: "discover", Title: "发现", Kind: "shelves"},

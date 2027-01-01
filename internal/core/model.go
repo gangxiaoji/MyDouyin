@@ -249,12 +249,15 @@ type Comment struct {
 
 // CommentSegment is a run of a comment's text. Kind is "text", "emote"
 // (Text such as [doge], drawn from URL), "mention" (@name), "url" (a link
-// to URL) or "search" (a word the site links to its search).
+// to URL) or "search" (a word the site links to its search). A creator's
+// extra["signatureSegments"] is their signature in the same runs, where a
+// mention's AuthorID opens the account named as author:<AuthorID>.
 type CommentSegment struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-	URL  string `json:"url,omitempty"`
-	Size int    `json:"size,omitempty"`
+	Kind     string `json:"kind"`
+	Text     string `json:"text"`
+	URL      string `json:"url,omitempty"`
+	Size     int    `json:"size,omitempty"`
+	AuthorID string `json:"authorId,omitempty"`
 }
 
 // EmotePackage is a tab of a mode's comment emote panel; in a Text tab

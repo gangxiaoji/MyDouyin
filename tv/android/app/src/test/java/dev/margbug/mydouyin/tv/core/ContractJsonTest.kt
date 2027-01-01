@@ -1,5 +1,6 @@
 package dev.margbug.mydouyin.tv.core
 
+import dev.margbug.mydouyin.tv.ui.phone.creatorHeroInfo
 import dev.margbug.mydouyin.tv.ui.webdavSyncStatus
 import java.io.File
 import java.util.TimeZone
@@ -90,6 +91,10 @@ class ContractJsonTest {
         assertEquals(Aspect.LANDSCAPE, card.aspect)
         assertEquals(CoverFormat.AUTO, card.coverFormat)
         assertEquals(145, card.progressSec)
+
+        val hero = creatorHeroInfo(fixture("creatorHero", MediaCard.serializer()))
+        assertEquals(hero.signature, hero.signatureSegments.joinToString("") { it.text })
+        assertEquals(CommentSegment("mention", "@小臭鱼香rose（恩师SHUE）", authorId = "sec-m1"), hero.signatureSegments[1])
 
         val channelsResponse = fixture("channelsResponse", ChannelsResponse.serializer())
         val channels: List<ChannelTab> = channelsResponse.channels
