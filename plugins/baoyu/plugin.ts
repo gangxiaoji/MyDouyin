@@ -2,8 +2,10 @@
 // 由 TVBox py 源「鲍鱼tv2.0（tvbox132）」移植：保留主要站点与分类
 // 爱交传媒 / TEENXY / XVideos / XNXX / Porntrex / Pornhub / Eporner /
 // xHamster / YouPorn / RedTube / TXXX / Beeg / Chaturbate直播 / Stripchat直播
-// 说明：爱交海报为 AES-CBC 加密图（expose.eisees.com，key/iv 取自站点前端公开配置），
-// 卡片带 poster_transform 由宿主解密（需 poster_transform.v1，旧宿主留空占位）；
+// 说明：爱交海报为 AES-CBC+PKCS7 加密图（key/iv 取自站点前端公开配置 media_key/media_iv），
+// 卡片带 poster_transform 由宿主解密（需 poster_transform.v1，旧宿主留空占位）。
+// 爱交图源取列表卡片实际显示的 efzstic WebP 候选：JSON-LD 的 expose.eisees.com 图
+// 经宿主图片代理取回为空响应（2.0.3 真机整页占位），2.0.4 起改卡片图源，expose 仅兜底。
 // 其余站点封面一律返回站点真实直链（wsrv.nl 已按策略拒绝这些 CDN 域名，2.0.3 起改直链）。
 // Stripchat 播放列表无法改写解密，返回直链 variant，可能带广告/加密分片。
 declare const host: {
@@ -385,14 +387,25 @@ async function aijiaoList(page: number, path: string): Promise<CatalogCard[]> {
     : "https://aijiaox.com/category/" + encodeURIComponent(path || "madouchuanmei") + "/";
   const url = page <= 1 ? base : base + page + "/";
   const text = await fetchText(url, "https://aijiaox.com/", UA, { timeout: 15000 });
+  // 列表卡片实际图片在卡片 <img> 的 loader-url（efzstic WebP 候选，仍是加密字节）：
+  // 与站内播放页海报同源。JSON-LD thumbnailUrl 是另一份 expose.eisees.com 图，
+  // 宿主图片代理对它取回 0 字节空响应（2.0.3 真机爱交整页占位根因），只作兜底。
+  const cardPic = new Map<string, string>();
+  for (const chunk of (text || "").split('<article class="video-card-item"').slice(1)) {
+    const slug = chunk.match(/href="\/watch\/([^/"]+)\/"/);
+    const img = chunk.match(/<img[^>]*?(?:x-image-loader-url|z-image-loader-url)="([^"]+)"/);
+    if (slug && img) cardPic.set(slug[1], img[1].replace(/&amp;/g, "&"));
+  }
   const out: CatalogCard[] = [];
   const re = /"@type":\s*"VideoObject".*?"name":\s*"([^"]+)".*?"url":\s*"(https:\/\/aijiaox\.com\/watch\/[^"]+)".*?"thumbnailUrl":\s*"([^"]+)".*?"duration":\s*"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?"/gs;
   for (const m of (text || "").matchAll(re)) {
     const sec = Number(m[4] || 0) * 3600 + Number(m[5] || 0) * 60 + Number(m[6] || 0);
     const title = clean(m[1]);
     if (blocked(title)) continue;
-    // 海报为 AES 加密图：传真实 thumbnailUrl + poster_transform（宿主不支持该能力时 card() 留空占位）
-    out.push(card(m[2], title, m[3], sec ? "爱交 " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : "爱交", AIJIAO_POSTER));
+    // 海报为 AES 加密图：传卡片图源 + poster_transform（宿主不支持该能力时 card() 留空占位）
+    const slug = (m[2].match(/\/watch\/([^/]+)\//) || [])[1] || "";
+    const pic = cardPic.get(slug) || m[3];
+    out.push(card(m[2], title, pic, sec ? "爱交 " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : "爱交", AIJIAO_POSTER));
   }
   return dedupe(out);
 }
@@ -910,11 +923,17 @@ export async function detail(id: string): Promise<WorkDetail> {
     const text = await fetchText(id, id, ua, { timeout: 10000 });
     const t = text.match(/property="og:title" content="([^"]+)"/);
     if (t && !blocked(t[1])) title = clean(t[1]);
+    if (id.includes("aijiaox.com")) {
+      // 详情主封面取播放器海报的 loader-url（efzstic WebP，加密字节，走 poster_transform）；
+      // og:image 是站点通用图、JSON-LD thumbnailUrl 是 expose 图（宿主取回为空响应），只作兜底。
+      const dp = text.match(/<img[^>]*dplayer-cover[^>]*?(?:x-image-loader-url|z-image-loader-url)="([^"]+)"/);
+      if (dp) pic = dp[1].replace(/&amp;/g, "&");
+    }
     const pm = text.match(/property="og:image" content="([^"]+)"/);
     if (pm && !pm[1].includes(".svg")) {
       const og = pm[1].replace(/&amp;/g, "&");
       // 爱交详情页 og:image 默认是站点通用图，只有 expose 加密图才当封面（走 poster_transform）
-      if (!id.includes("aijiaox.com") || og.includes("expose.eisees.com")) pic = og;
+      if (!pic && (!id.includes("aijiaox.com") || og.includes("expose.eisees.com"))) pic = og;
     }
     if (!pic) {
       const tm = text.match(/"thumbnailUrl":\s*"([^"]+)"/);
@@ -924,7 +943,7 @@ export async function detail(id: string): Promise<WorkDetail> {
     desc = dm ? clean(dm[1]) : title;
   }
   return {
-    card: card(id, title, pic, "", pic.includes("expose.eisees.com") ? AIJIAO_POSTER : undefined),
+    card: card(id, title, pic, "", id.includes("aijiaox.com") && pic ? AIJIAO_POSTER : undefined),
     description: desc || title,
     current_episode_count: 1, total_episode_count: 1,
   };
