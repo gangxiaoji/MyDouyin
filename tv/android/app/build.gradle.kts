@@ -28,7 +28,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.margbug.mydouyin.tv"
+        // Fork independent build (owner decision 2027-01-01): own applicationId so this fork
+        // installs side-by-side with upstream; namespace intentionally unchanged (JNI-bound).
+        applicationId = "com.gangxiaoji.mydouyin.tv"
         minSdk = if (api22) 22 else 23
         if (api22) applicationIdSuffix = ".legacy"
         targetSdk = 35
