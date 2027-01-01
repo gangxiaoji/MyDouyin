@@ -154,6 +154,9 @@ internal fun phoneBrowseSections(
     page: FeedPage,
     firstPageCount: Int,
     hongguoList: Boolean,
+    /** What the user hid of B 站's home (#1956). */
+    biliHidesBanner: Boolean = false,
+    biliHidesResume: Boolean = false,
 ): List<PhoneBrowseSection> {
     val result = mutableListOf<PhoneBrowseSection>()
     // 抖音 我的 → 关注的人 (#1658) and 红果 追剧 → 出品方 list those followed; elsewhere an account is no work.
@@ -235,7 +238,9 @@ internal fun phoneBrowseSections(
             grid(title, if (hongguoList) PhoneCardStyle.HONGGUO_ROW else PhoneCardStyle.DRAMA_POSTER)
         }
         Mode.BILI -> {
-            hero(4); resume(); shelves()
+            if (!biliHidesBanner) hero(4)
+            if (!biliHidesResume) resume()
+            shelves()
             grid(null, PhoneCardStyle.LANDSCAPE)
         }
         Mode.YOUTUBE -> {
@@ -423,8 +428,8 @@ private fun EditorialFeed(vm: AppViewModel, tab: ChannelTab) {
     if (firstPageCount == 0) firstPageCount = page.items.size
     val mode = vm.mode
     val channels = vm.channelsInCoreOrder
-    val sections = remember(page, firstPageCount, vm.hongguoList, mode, tab, channels) {
-        phoneBrowseSections(mode, tab, channels, page, firstPageCount, vm.hongguoList)
+    val sections = remember(page, firstPageCount, vm.hongguoList, mode, tab, channels, vm.biliHidesBanner, vm.biliHidesResume) {
+        phoneBrowseSections(mode, tab, channels, page, firstPageCount, vm.hongguoList, vm.biliHidesBanner, vm.biliHidesResume)
     }
     val gridItems = sections.filterIsInstance<PhoneBrowseSection.Grid>().flatMap { it.items }
     val playlist = page.items
@@ -487,7 +492,8 @@ private fun EditorialFeed(vm: AppViewModel, tab: ChannelTab) {
                         MultiLiveCallout(section.rooms, onOpen = { open(section.rooms.first()) })
                     }
                     is PhoneBrowseSection.Grid -> {
-                        if (mode != Mode.LIVE) item(key = "grid-head:$index") { GridHeader(vm, section) }
+                        // An item with nothing in it would still take the list's spacing twice.
+                        if (section.title != null || mode == Mode.HONGGUO || mode == Mode.YOUTUBE) item(key = "grid-head:$index") { GridHeader(vm, section) }
                         val douyinGrid = vm.showsDouyinRecommendGrid(tab.id)
                         val aspect = if (douyinGrid) vm.douyinGridAspect else DouyinGridAspect.PORTRAIT
                         val columns = when {
@@ -536,7 +542,6 @@ internal fun LoadMoreNearEnd(listState: LazyListState, key: String, cursor: Stri
 private fun GridHeader(vm: AppViewModel, section: PhoneBrowseSection.Grid) {
     val hongguo = vm.mode == Mode.HONGGUO
     val youtube = vm.mode == Mode.YOUTUBE
-    if (section.title == null && !hongguo && !youtube) return
     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         PhoneSectionHeader(section.title.orEmpty(), Modifier.weight(1f))
         if (hongguo) HongguoViewToggle(vm)

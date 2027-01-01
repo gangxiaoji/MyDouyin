@@ -422,6 +422,9 @@ private const val PREF_LEFT_SWIPE_OPENS_AUTHOR = "leftSwipeOpensAuthor"
 private const val PREF_SAVE_NAME_TEMPLATE = "saveNameTemplate"
 private const val PREF_SAVE_TITLE_MAX = "saveTitleMax"
 private const val PREF_DOUYIN_RECOMMEND_HIDES_LIVE = "douyinRecommendHidesLive"
+private const val PREF_BILI_HIDES_BANNER = "biliHidesBanner"
+private const val PREF_BILI_HIDES_RESUME = "biliHidesResume"
+private const val PREF_HIDES_HOT_SEARCH = "hidesHotSearch"
 private const val PREF_DOUYIN_CITY = "douyinCity"
 private const val PREF_DOUYIN_RECOMMEND_ORIENT = "douyinRecommendOrient"
 
@@ -1297,6 +1300,33 @@ class AppViewModel internal constructor(
         douyinRecommendHidesLive = on
         modePreferences.edit().putBoolean(PREF_DOUYIN_RECOMMEND_HIDES_LIVE, on).apply()
         refilterDouyinRecommend()
+    }
+
+    /** B 站's home leaves out the banner over its videos, whose cards join the grid (#1956). Off by default. */
+    var biliHidesBanner by mutableStateOf(modePreferences.getBoolean(PREF_BILI_HIDES_BANNER, false))
+        private set
+
+    fun updateBiliHidesBanner(on: Boolean) {
+        biliHidesBanner = on
+        modePreferences.edit().putBoolean(PREF_BILI_HIDES_BANNER, on).apply()
+    }
+
+    /** B 站's home leaves out 继续观看 (#1956); the records stay in 片库. Off by default. */
+    var biliHidesResume by mutableStateOf(modePreferences.getBoolean(PREF_BILI_HIDES_RESUME, false))
+        private set
+
+    fun updateBiliHidesResume(on: Boolean) {
+        biliHidesResume = on
+        modePreferences.edit().putBoolean(PREF_BILI_HIDES_RESUME, on).apply()
+    }
+
+    /** 隐藏搜索热搜 (#1956): a phone's search shows no platform's 热搜. Off by default. */
+    var hidesHotSearch by mutableStateOf(modePreferences.getBoolean(PREF_HIDES_HOT_SEARCH, false))
+        private set
+
+    fun updateHidesHotSearch(on: Boolean) {
+        hidesHotSearch = on
+        modePreferences.edit().putBoolean(PREF_HIDES_HOT_SEARCH, on).apply()
     }
 
     /** Applies the filters just changed to what 推荐, App 推荐 and 精选 loaded, fetching on where nothing is left. */

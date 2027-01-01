@@ -351,7 +351,7 @@ internal fun PhoneSearchScreen(vm: AppViewModel) {
     }
 
     var menu by remember { mutableStateOf<CardMenuTarget?>(null) }
-    val hotModes = remember(visibleModes) { HotSearchModes.filter { it in visibleModes } }
+    val hotModes = remember(visibleModes, vm.hidesHotSearch) { if (vm.hidesHotSearch) emptyList() else HotSearchModes.filter { it in visibleModes } }
     val hotByMode = remember { mutableStateMapOf<Mode, List<String>>() }
     LaunchedEffect(locked == null, hotModes) {
         if (locked != null) return@LaunchedEffect
@@ -615,7 +615,7 @@ internal fun PhoneSearchScreen(vm: AppViewModel) {
                         val recent = state.suggest.recent.distinct()
                         // 全部 shows each hot-search platform's top five; one platform shows its whole list.
                         val previews = if (locked == null) hotModes.mapNotNull { m -> hotByMode[m]?.takeIf { it.isNotEmpty() }?.let { m to it.take(5) } } else emptyList()
-                        val hot = if (locked == null) emptyList() else state.suggest.hot.distinct()
+                        val hot = if (locked == null || vm.hidesHotSearch) emptyList() else state.suggest.hot.distinct()
                         if (related.isNotEmpty()) {
                             item(key = "idle-related") { RelatedSearchSection(related, onPick = { submit(it) }) }
                         }
