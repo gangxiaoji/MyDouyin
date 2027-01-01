@@ -323,6 +323,7 @@ type SeasonEpisode struct {
 	Title    string
 	Cover    string
 	Duration time.Duration
+	PubDate  time.Time // zero when B站 does not say
 }
 
 // Season represents a Bilibili UGC collection (ugc_season).
