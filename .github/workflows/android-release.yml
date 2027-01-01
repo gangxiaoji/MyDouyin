@@ -70,9 +70,20 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           [[ -d "$SDK_ROOT/platforms/android-37.2" ]] || "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.2"
           [[ -d "$SDK_ROOT/build-tools/36.0.0" ]] || "$SDKMANAGER" --sdk_root="$SDK_ROOT" "build-tools;36.0.0"
-          NDK_VER=27.2.12471959
-          [[ -d "$SDK_ROOT/ndk/$NDK_VER" ]] || "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;$NDK_VER"
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/$NDK_VER" >> "$GITHUB_ENV"
+          # The build scripts pick the newest NDK under $ANDROID_HOME/ndk, so
+          # prefer a runner-preinstalled NDK; only download one if none exists.
+          # (Pinning 27.2.12471959 failed: sdkmanager could not find that
+          # package in the remote repository on this runner.)
+          if [[ -d "$SDK_ROOT/ndk" ]] && ls -d "$SDK_ROOT"/ndk/*/ >/dev/null 2>&1; then
+            NDK_HOME_DIR=$(ls -d "$SDK_ROOT"/ndk/*/ | sort -V | tail -n 1)
+            NDK_HOME_DIR="${NDK_HOME_DIR%/}"
+          else
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;27.1.12297006"
+            NDK_HOME_DIR="$SDK_ROOT/ndk/27.1.12297006"
+          fi
+          [[ -d "$NDK_HOME_DIR" ]] || { echo "::error::Android NDK not found under $SDK_ROOT/ndk"; ls -la "$SDK_ROOT/ndk" 2>/dev/null || true; exit 1; }
+          echo "Using NDK: $NDK_HOME_DIR"
+          echo "ANDROID_NDK_HOME=$NDK_HOME_DIR" >> "$GITHUB_ENV"
 
       - name: Restore fork release signing from secrets
         env:
