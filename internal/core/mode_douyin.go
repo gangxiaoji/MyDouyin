@@ -2744,6 +2744,9 @@ func dyUserCard(e *env, videos *videoCache, users *userCache, u dy.User, signedI
 	if segs := dySignatureSegments(u); segs != nil {
 		extra["signatureSegments"] = segs
 	}
+	if tags := dyProfileTags(u); tags != nil {
+		extra["profileTags"] = tags
+	}
 	badge := ""
 	if u.Live != nil {
 		if rid := cardID(*u.Live); rid != "" && rid != "live:" {
@@ -2767,6 +2770,26 @@ func dyUserCard(e *env, videos *videoCache, users *userCache, u dy.User, signedI
 		Badge:       badge,
 		Extra:       extra,
 	}
+}
+
+// dyProfileTags is what u's page shows of them as labels, as Douyin's own does:
+// 女·20岁, 河南·郑州, the school, the verification. What is hidden has none (#1979).
+func dyProfileTags(u dy.User) []string {
+	person := u.Gender
+	if u.Age > 0 {
+		person = strings.TrimPrefix(fmt.Sprintf("%s·%d岁", u.Gender, u.Age), "·")
+	}
+	verified := u.Verified
+	if verified != "" {
+		verified = "认证：" + verified
+	}
+	var tags []string
+	for _, tag := range []string{person, u.Region, u.School, verified} {
+		if tag != "" {
+			tags = append(tags, tag)
+		}
+	}
+	return tags
 }
 
 // dySignatureSegments is u's signature in runs, its @某人 each with the account

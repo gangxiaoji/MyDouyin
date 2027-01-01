@@ -178,6 +178,7 @@ func contractFixtures() map[string]any {
 			Signature:         "恩师@小臭鱼香rose（恩师SHUE） 加油",
 			SignatureMentions: []dy.Mention{{Start: len("恩师"), End: len("恩师@小臭鱼香rose（恩师SHUE）"), SecUID: "sec-m1"}},
 			Followers:         55000, Following: 1287, Liked: 301000, Works: 34,
+			Gender: "女", Age: 20, Region: "河南·郑州", School: "郑州大学", Verified: "舞蹈博主",
 		}, true),
 		"channelsResponse": map[string]any{
 			"channels": []ChannelTab{

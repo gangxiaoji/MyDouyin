@@ -48,6 +48,8 @@ import dev.margbug.mydouyin.tv.remote.KeyInput
 import dev.margbug.mydouyin.tv.remote.KeyPhase
 import dev.margbug.mydouyin.tv.remote.RemoteKey
 import dev.margbug.mydouyin.tv.ui.phone.AuthorWorksPosition
+import dev.margbug.mydouyin.tv.ui.phone.CreatorHeroInfo
+import dev.margbug.mydouyin.tv.ui.phone.CreatorTags
 import dev.margbug.mydouyin.tv.ui.phone.ExpandableBio
 import dev.margbug.mydouyin.tv.ui.phone.NewestWorksButton
 import dev.margbug.mydouyin.tv.ui.phone.PhoneCreatorScreen
@@ -125,7 +127,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
     val handle = hero?.extra?.get("handle")?.jsonPrimitive?.contentOrNull.orEmpty()
     val place = hero?.extra?.get("place")?.jsonPrimitive?.contentOrNull.orEmpty()
     val signature = hero?.extra?.get("signature")?.jsonPrimitive?.contentOrNull.orEmpty()
-    val signatureSegments = remember(hero) { creatorHeroInfo(hero).signatureSegments }
+    val info = remember(hero) { creatorHeroInfo(hero) }
     val followers = hero?.extra?.get("followers")?.jsonPrimitive?.intOrNull ?: 0
     val liked = hero?.extra?.get("liked")?.jsonPrimitive?.intOrNull ?: 0
     val works = hero?.extra?.get("works")?.jsonPrimitive?.intOrNull ?: 0
@@ -135,7 +137,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
     val statLine = formatCreatorStats(followers, liked, works).ifEmpty { ui.initialSubtitle }
     val identityLine = listOfNotNull(
         handle.takeIf { it.isNotEmpty() }?.let { "抖音号 $it" },
-        place.takeIf { it.isNotEmpty() }?.let { "IP属地：$it" },
+        place.takeIf { isTv && it.isNotEmpty() }?.let { "IP属地：$it" }, // a label on a tablet,
     ).joinToString("  ·  ")
 
     val aspect = if (ui.source.vertical) Aspect.VERTICAL else Aspect.LANDSCAPE
@@ -195,7 +197,7 @@ private fun WideCreatorScreen(vm: AppViewModel, ui: CreatorUi, blocked: Boolean,
                             identityLine = identityLine,
                             statLine = statLine,
                             signature = signature,
-                            signatureSegments = signatureSegments,
+                            info = info,
                             canFollow = canFollow,
                             followed = followed,
                             followBusy = ui.followBusy,
@@ -285,7 +287,7 @@ private fun CreatorHeader(
     identityLine: String,
     statLine: String,
     signature: String,
-    signatureSegments: List<CommentSegment>,
+    info: CreatorHeroInfo,
     canFollow: Boolean,
     followed: Boolean,
     followBusy: Boolean,
@@ -320,10 +322,11 @@ private fun CreatorHeader(
                     Text(statLine, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (signature.isNotEmpty() && !isTv) {
-                    ExpandableBio(signature, MaterialTheme.typography.bodySmall, TvColors.textDim, "展开更多", signatureSegments, onMention)
+                    ExpandableBio(signature, MaterialTheme.typography.bodySmall, TvColors.textDim, "展开更多", info.signatureSegments, onMention)
                 } else if (signature.isNotEmpty()) {
                     Text(signature, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                if (!isTv) CreatorTags(info)
             }
         }
         val hasActions = canFollow || liveCard != null

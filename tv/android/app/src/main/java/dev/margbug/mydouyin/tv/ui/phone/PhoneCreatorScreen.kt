@@ -208,6 +208,8 @@ internal data class CreatorHeroInfo(
     val signature: String,
     /** [signature] in runs, its @某人 each with whom it opens; empty when it names nobody. */
     val signatureSegments: List<CommentSegment>,
+    /** What the account shows of itself, as labels: 女·20岁, its region, school and verification. */
+    val tags: List<String>,
     val followers: String?,
     val following: String?,
     val likes: String?,
@@ -227,6 +229,7 @@ internal fun creatorHeroInfo(hero: MediaCard?): CreatorHeroInfo {
         signature = text("signature"),
         signatureSegments = (extra?.get("signatureSegments") as? JsonArray)
             ?.let { runCatching { CoreJson.decodeFromJsonElement(ListSerializer(CommentSegment.serializer()), it) }.getOrNull() }.orEmpty(),
+        tags = (extra?.get("profileTags") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null } },
         followers = creatorStatText(extra, "followers"),
         following = creatorStatText(extra, "following"),
         likes = creatorStatText(extra, "likes", "liked"),
@@ -714,15 +717,7 @@ private fun DouyinCreatorHeader(p: CreatorPage, actions: CreatorActions) {
                     segments = p.info.signatureSegments, onMention = actions.openMention,
                 )
             }
-            if (p.info.place.isNotEmpty()) {
-                PhoneText(
-                    text = "IP：${p.info.place}",
-                    modifier = Modifier.background(tokens.surfaceElevated, RoundedCornerShape(4.dp)).padding(horizontal = 7.dp, vertical = 3.5.dp),
-                    style = PhoneTypography.meta.copy(fontSize = 11.5.sp),
-                    color = tokens.textSecondary,
-                    maxLines = 1,
-                )
-            }
+            CreatorTags(p.info)
             Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(40.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (p.info.canFollow) {
                     val busy = p.ui.followBusy
@@ -759,6 +754,26 @@ private fun DouyinCreatorHeader(p: CreatorPage, actions: CreatorActions) {
                     tint = tokens.textPrimary,
                 )
             }
+        }
+    }
+}
+
+/** IP：河南, 女·20岁 and the rest the account shows, as small labels that wrap; nothing when it shows none. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CreatorTags(info: CreatorHeroInfo) {
+    val labels = listOfNotNull(info.place.ifEmpty { null }?.let { "IP：$it" }) + info.tags
+    if (labels.isEmpty()) return
+    val tokens = MyDouyinColors.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        labels.forEach {
+            PhoneText(
+                text = it,
+                modifier = Modifier.background(tokens.surfaceElevated, RoundedCornerShape(4.dp)).padding(horizontal = 7.dp, vertical = 3.5.dp),
+                style = PhoneTypography.meta.copy(fontSize = 11.5.sp),
+                color = tokens.textSecondary,
+                maxLines = 1,
+            )
         }
     }
 }

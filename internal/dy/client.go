@@ -2576,14 +2576,23 @@ type profile struct {
 	Works          int            `json:"aweme_count"`
 	Saves          int            `json:"favoriting_count"`
 	UID            string
-	UniqueID       string          `json:"unique_id"`
-	ShortID        string          `json:"short_id"`
-	Place          string          `json:"ip_location"`
-	FollowStatus   int             `json:"follow_status"`
-	Remark         string          `json:"remark_name"`
-	LiveStatus     int             `json:"live_status"`
-	RoomID         string          `json:"room_id_str"`
-	RoomData       json.RawMessage `json:"room_data"`
+	UniqueID       string `json:"unique_id"`
+	ShortID        string `json:"short_id"`
+	Place          string `json:"ip_location"`
+	// Signed out, Douyin sends gender 0 and no province, city or school for
+	// every account, and user_age -1 for a hidden age (46 read 2027-01-01).
+	Gender           int             // 1: male, 2: female, 0: not shown
+	Age              int             `json:"user_age"`
+	Province         string          `json:"province"`
+	City             string          `json:"city"`
+	School           string          `json:"school_name"`
+	CustomVerify     string          `json:"custom_verify"`
+	EnterpriseVerify string          `json:"enterprise_verify_reason"`
+	FollowStatus     int             `json:"follow_status"`
+	Remark           string          `json:"remark_name"`
+	LiveStatus       int             `json:"live_status"`
+	RoomID           string          `json:"room_id_str"`
+	RoomData         json.RawMessage `json:"room_data"`
 }
 
 func (p profile) user() User {
@@ -2593,7 +2602,21 @@ func (p profile) user() User {
 	}
 	u := User{ID: p.SecUID, Name: p.Nickname, Signature: p.Signature, SignatureMentions: mentionsIn(p.Signature, p.SignatureExtra), Avatar: p.Avatar.first(), Works: p.Works, Saves: p.Saves,
 		Following: p.Following, Followers: p.Followers, Liked: p.Liked, UID: p.UID,
-		Handle: handle, Place: strings.TrimPrefix(p.Place, "IP属地："), FollowStatus: p.FollowStatus, Remark: strings.TrimSpace(p.Remark), OnAir: p.LiveStatus == 1}
+		Handle: handle, Place: strings.TrimPrefix(p.Place, "IP属地："), FollowStatus: p.FollowStatus, Remark: strings.TrimSpace(p.Remark), OnAir: p.LiveStatus == 1,
+		School: strings.TrimSpace(p.School), Verified: strings.TrimSpace(firstNonEmpty(p.CustomVerify, p.EnterpriseVerify))}
+	switch p.Gender {
+	case 1:
+		u.Gender = "男"
+	case 2:
+		u.Gender = "女"
+	}
+	if p.Age > 0 && p.Age <= 120 { // a birthday left at 1900 reads as 127
+		u.Age = p.Age
+	}
+	u.Region = strings.TrimSpace(p.Province)
+	if city := strings.TrimSpace(p.City); city != "" && city != u.Region { // 北京 is its own province
+		u.Region = strings.TrimPrefix(u.Region+"·"+city, "·")
+	}
 	if p.LiveStatus != 1 || len(p.RoomData) == 0 {
 		return u
 	}
@@ -2964,6 +2987,12 @@ type User struct {
 
 	// SignatureMentions are the @某人 in Signature, in the order Douyin lists them.
 	SignatureMentions []Mention
+
+	// What a profile shows of the person, each empty where the account hides it.
+	Gender         string // 男 or 女
+	Age            int
+	Region, School string // Region as 河南·郑州
+	Verified       string // what Douyin verified the account as
 
 	Following, Followers, Liked int    // the counts of a profile, which Self and Profile fill in
 	Works, Saves                int    // its videos and its 收藏, which the same fill in

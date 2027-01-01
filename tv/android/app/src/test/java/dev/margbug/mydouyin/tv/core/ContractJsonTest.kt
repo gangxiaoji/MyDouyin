@@ -95,6 +95,7 @@ class ContractJsonTest {
         val hero = creatorHeroInfo(fixture("creatorHero", MediaCard.serializer()))
         assertEquals(hero.signature, hero.signatureSegments.joinToString("") { it.text })
         assertEquals(CommentSegment("mention", "@小臭鱼香rose（恩师SHUE）", authorId = "sec-m1"), hero.signatureSegments[1])
+        assertEquals(listOf("女·20岁", "河南·郑州", "郑州大学", "认证：舞蹈博主"), hero.tags)
 
         val channelsResponse = fixture("channelsResponse", ChannelsResponse.serializer())
         val channels: List<ChannelTab> = channelsResponse.channels

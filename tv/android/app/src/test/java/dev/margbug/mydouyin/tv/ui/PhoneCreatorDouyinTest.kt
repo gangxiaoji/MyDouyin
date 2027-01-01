@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
@@ -37,6 +38,7 @@ import dev.margbug.mydouyin.tv.ui.phone.creatorStatText
 import dev.margbug.mydouyin.tv.ui.phone.creatorUsesNameSearch
 import dev.margbug.mydouyin.tv.ui.theme.AppThemeMode
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -106,6 +108,7 @@ class PhoneCreatorDouyinTest {
                 addJsonObject { put("kind", "text"); put("text", " 恋人") }
                 addJsonObject { put("kind", "mention"); put("text", "@不可思议达尔文"); put("authorId", "sec3") }
             }
+            putJsonArray("profileTags") { add("女·20岁"); add("河南·郑州"); add("郑州大学"); add("认证：中国内地舞蹈类短视频创作者、某某舞蹈工作室创始人、某某艺术节特邀嘉宾") }
             put("followers", 55_000)
             put("liked", 301_000)
             put("works", 34)
@@ -249,6 +252,9 @@ class PhoneCreatorDouyinTest {
         compose.onNodeWithText("71.8万").assertIsDisplayed()
         compose.onNodeWithText("37").assertIsDisplayed()
         compose.onNodeWithText("IP：上海").assertIsDisplayed()
+        // This account hides its gender, age and the rest: no label stands empty for them.
+        assertTrue(creatorHeroInfo(douyinHero).tags.isEmpty())
+        compose.onAllNodesWithText("岁", substring = true).assertCountEquals(0)
         compose.onNodeWithText(" 12").assertIsDisplayed()
         compose.onNodeWithText("置顶").assertExists()
 
@@ -291,6 +297,12 @@ class PhoneCreatorDouyinTest {
         compose.runMain { vm.chooseThemeMode(theme) }
         openCreator(vm, Mode.DOUYIN, "sec2", "林")
         compose.onNodeWithText("女孩子嘛", substring = true).assertIsDisplayed()
+        for (tag in listOf("IP：河南", "女·20岁", "河南·郑州", "郑州大学")) compose.onNodeWithText(tag).assertIsDisplayed()
+        // However long, a label stays one line, inside the window.
+        val verified = compose.onNodeWithText("认证：", substring = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val place = compose.onNodeWithText("IP：河南").fetchSemanticsNode().boundsInRoot
+        assertEquals(place.height, verified.height, 1f)
+        assertTrue(verified.right <= compose.activity.window.decorView.width)
         compose.saveUiCapture(shot)
 
         tapInSignature("女孩子嘛") // right over the first mention
