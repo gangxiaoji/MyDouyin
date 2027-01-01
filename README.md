@@ -50,6 +50,9 @@ MyDouyin 基于 Go 与 [MyGo](https://github.com/egoist/mygo) 构建，在一个
 >
 > MyTV 模式不内置、不提供也不推荐任何片源；MyFanqie 模式仅直读免费章节，不绕过任何付费鉴权。自定义书源、订阅源与第三方插件均由用户自行配置，请自行确认其合法性。
 
+> [!NOTE]
+> **Fork 说明**：本仓库是上游 [margbug01/MyDouyin](https://github.com/margbug01/MyDouyin) 的 fork，由 [gangxiaoji](https://github.com/gangxiaoji) 维护（本地 `upstream` remote 指向原仓库）。维护口径为 **Android-only**：本 fork 只跟进、审查、测试、合并与发布 Android 相关代码与功能；桌面（macOS / Windows / Linux）、iOS、Web / Docker 等其他平台的代码、提交与发版不纳入本 fork，对应平台的上游改动不合入。同步上游 Android 改动前须核对不破坏本 fork 已有改动，并保持原有插件协议兼容；本 fork 自行新增的插件规范须写入文档。
+
 ---
 
 ## 端侧与平台兼容矩阵
