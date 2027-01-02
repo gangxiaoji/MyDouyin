@@ -4271,7 +4271,15 @@ class AppViewModel internal constructor(
             detail = r.fold(
                 { det ->
                     val routeId = det.resumeRouteId.ifEmpty { det.routes.firstOrNull()?.id.orEmpty() }
-                    d.copy(load = Load.Ready(det), routeId = routeId, group = initialDetailGroup(det, routeId))
+                    // A refetch must not drop episodes just played through here (#773):
+                    // syncDetailWatched marks them locally before this reply lands, and
+                    // the server reply may still carry the older watched state.
+                    val localWatched: Set<String> = d.load.valueOrNull?.routes?.flatMap { it.episodes }
+                        ?.filter { it.watched }?.mapTo(HashSet()) { it.id } ?: emptySet()
+                    val merged = if (localWatched.isEmpty()) det else det.copy(
+                        routes = det.routes.map { it.copy(episodes = it.episodes.withWatched(localWatched)) },
+                    )
+                    d.copy(load = Load.Ready(merged), routeId = routeId, group = initialDetailGroup(merged, routeId))
                 },
                 { d.copy(load = Load.Failed(errorOf(it))) },
             )

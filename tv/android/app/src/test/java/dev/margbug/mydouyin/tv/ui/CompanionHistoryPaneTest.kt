@@ -180,6 +180,9 @@ class CompanionHistoryPaneTest {
             }
         }
 
+        composeRule.waitUntil(timeoutMillis = 60_000) {
+            composeRule.onAllNodesWithText("点击切换").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("点击切换").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("点击切换").performClick()
 
